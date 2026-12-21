@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscillations: a working book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#0a0b0a; --paper:#141715; --card2:#1b1f1c; --ink:#eef2ea; --soft:#8d978f; --line:#262b27;
+  --acc:#d4ff3a; --acc2:#2a3312; --accink:#0b0d06;
+  --cx:#3ee08f; --cv:#a594ff; --ca:#ff5d73; --ce:#ffb547;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --disp:'Space Grotesk','Atkinson Hyperlegible',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.62 'Atkinson Hyperlegible',system-ui,sans-serif}
+a{color:var(--acc)}
+.shell{display:grid;grid-template-columns:276px 1fr;min-height:100vh}
+nav{background:#0f110f;border-right:1px solid var(--line);color:#c9d0c8;padding:26px 14px 20px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font:700 24px/1.1 var(--disp);margin:0 10px 6px;color:#fff;letter-spacing:-.4px;display:flex;align-items:center;gap:10px}
+nav h1::before{content:"";width:26px;height:26px;border-radius:50%;border:3px solid var(--acc);box-shadow:inset 0 0 0 4px #0f110f,inset 0 0 0 9px var(--acc);flex:none}
+nav p.sub{margin:0 10px 22px;font-size:13.5px;color:var(--soft)}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav li button{all:unset;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:9px 10px;cursor:pointer;font-size:15px;border-radius:14px;color:#c9d0c8}
+nav li button>span:first-child{flex:1}
+nav li button:hover{background:#181c19}
+nav li button.on{background:var(--acc);color:var(--accink);font-weight:700}
+nav .ring{flex:none;width:34px;height:34px;order:-1}
+nav .ring .bgc{stroke:#262b27}nav .ring .fg{stroke:var(--acc)}
+nav li button.on .ring .bgc{stroke:rgba(0,0,0,.18)}nav li button.on .ring .fg{stroke:var(--accink)}
+nav .ring text{font:600 9.5px var(--mono);fill:#c9d0c8}
+nav li button.on .ring text{fill:var(--accink)}
+nav .dot{flex:none;width:34px;height:34px;order:-1;border-radius:50%;border:2px dashed #2f3530}
+nav li button.on .dot{border-color:rgba(0,0,0,.35)}
+nav .tally{font-family:var(--mono);font-size:12px;color:var(--soft);white-space:nowrap}
+nav li button.on .tally{color:var(--accink)}
+nav .tally.full{color:var(--cx)}
+nav .reset{all:unset;cursor:pointer;margin:22px 10px 0;font-size:13px;color:var(--soft);text-decoration:underline}
+main{padding:34px 48px 80px;max-width:1220px}
+section.topic{display:none}
+section.topic.on{display:block}
+h2{font:700 40px/1.1 var(--disp);letter-spacing:-1px;margin:0 0 10px}
+.lede{color:var(--soft);margin:0 0 26px;max-width:780px;font-size:18px}
+h3{font:700 22px/1.25 var(--disp);margin:36px 0 10px;letter-spacing:-.3px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:34px;align-items:start}
+.text p{max-width:720px}
+.katex-display{margin:.7em 0}
+.katex{color:#f4f7ef}
+/* lab */
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:26px;margin:8px 0 30px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.lab canvas.main{display:block;width:100%;height:400px;touch-action:none}
+.lab canvas.res{display:block;width:100%;height:290px;touch-action:none;cursor:pointer}
+.lab .readout{padding:16px 22px;border-top:1px solid var(--line);font-size:15px;color:var(--soft);min-height:22px;background:var(--card2)}
+.lab .readout b{color:var(--acc);font:700 22px/1 var(--mono);letter-spacing:-.5px;margin:0 2px}
+.labbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 22px;border-top:1px solid var(--line)}
+.labbar label{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.labbar input[type=range]{width:150px;accent-color:var(--acc)}
+.labbar .val{font-family:var(--mono);font-size:13px;color:var(--ink);min-width:54px}
+.tslider{flex:1;min-width:220px}
+.tslider input{width:100%}
+button.b{font:inherit;font-size:15px;font-weight:700;padding:9px 20px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:var(--accink);cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border-color:#3a413b}
+button.b.alt:hover{border-color:var(--acc)}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+select{font:inherit;font-size:14px;padding:5px 10px;background:var(--card2);color:var(--ink);border:1px solid #333a34;border-radius:10px}
+.predict{padding:18px 22px 20px;border-top:1px solid var(--line);background:linear-gradient(180deg,#171b12,#141715)}
+.predict .q{margin:0 0 12px;font-weight:700;font-size:17px}
+.predict .opts{display:flex;flex-wrap:wrap;gap:10px}
+.predict .opts button{font:inherit;font-size:15px;padding:8px 18px;border:1px solid #333a34;background:var(--card2);color:var(--ink);border-radius:999px;cursor:pointer;transition:border-color .15s}
+.predict .opts button:hover{border-color:var(--acc)}
+.predict .opts button.pick{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+.predict .opts button.good{background:rgba(62,224,143,.14);border-color:var(--cx);color:var(--cx)}
+.predict .opts button.bad{background:rgba(255,93,115,.12);border-color:var(--ca);color:var(--ca)}
+.predict .verdict{margin:12px 0 0}
+.predict .step{font-family:var(--mono);font-size:11.5px;color:var(--acc);margin-bottom:6px;text-transform:uppercase;letter-spacing:1.2px}
+.legend{display:flex;gap:20px;font-size:13.5px;color:var(--soft);padding:12px 22px 0}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+/* problems */
+.probs{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 20px 6px}
+.probs h4{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:1.4px;color:var(--acc);margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.prob{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.prob:last-child{border-bottom:0}
+.prob .tag{font-family:var(--mono);font-size:11.5px;color:var(--soft);background:var(--card2);padding:2px 9px;border-radius:999px}
+.prob .stem{margin:8px 0 10px}
+.prob .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prob input[type=text]{font:inherit;font-family:var(--mono);font-size:15px;width:120px;padding:7px 12px;border:1px solid #333a34;border-radius:12px;background:var(--card2);color:var(--ink)}
+.prob input[type=text]:focus{outline:none;border-color:var(--acc)}
+.prob .unit{color:var(--soft);font-size:14px}
+.prob .ch{display:block;margin:3px 0;font-size:15.5px;cursor:pointer}
+.prob .ch input{accent-color:var(--acc)}
+.prob .msg{font-size:14.5px;margin-top:8px;min-height:1em}
+.prob .msg.ok{color:var(--cx)}.prob .msg.no{color:var(--ca)}
+.prob details{margin-top:8px;font-size:15px}
+.prob details summary{cursor:pointer;color:var(--acc)}
+.prob.done .tag{background:rgba(62,224,143,.14);color:var(--cx)}
+.prob.done .tag::after{content:"  solved";color:var(--cx)}
+figure.photo{margin:26px 0;display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px}
+figure.photo img{width:100%;border-radius:14px;display:block}
+figure.photo figcaption{font-size:15.5px}
+figure.photo .credit{display:block;font-size:12.5px;color:var(--soft);margin-top:8px}
+.pager{display:flex;justify-content:space-between;margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}
+.res{display:block;width:100%;height:220px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+#start p{max-width:700px}
+.kbd{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid #333a34;padding:1px 8px;border-radius:8px}
+/* start hero */
+#start .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin:6px 0 28px}
+#start .hcard{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:26px}
+#start .hcard.lime{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#start .hcard.lime p{color:#1d2408}
+#start .kick{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:1.6px;color:var(--acc)}
+#start .hcard.lime .kick{color:var(--accink)}
+#start .big{font:700 64px/1 var(--disp);letter-spacing:-2px;margin:10px 0 6px}
+#start .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#start .chips span{font:600 13px var(--mono);padding:5px 12px;border-radius:999px;border:1px solid #333a34}
+#start .rows{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#start .rows .hcard p{margin:6px 0 0;color:var(--soft);font-size:15.5px}
+#start .rows .hcard h3{margin:4px 0 0;font-size:19px}
+/* tutorials */
+.tut{background:var(--paper);border:1px solid var(--line);border-radius:26px;margin:8px 0 30px;padding:20px 22px;overflow:hidden}
+.tut .tq,.tut .tq2{margin:0 0 10px;font-weight:700;max-width:860px}
+.tut svg.tfig{display:block;width:100%;max-width:760px;margin:0 auto;cursor:pointer;font-family:'Atkinson Hyperlegible',system-ui,sans-serif}
+.tut svg.tfig2{display:block;width:100%;max-width:640px;margin:0 auto;font-family:'Atkinson Hyperlegible',system-ui,sans-serif}
+.tut .tp{opacity:0;transition:opacity .45s ease,transform .7s ease;transform-box:view-box}
+.tut .tp.on{opacity:1}
+.tut .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0 0;border-top:1px solid var(--line)}
+.tut .tcount{font-family:var(--mono);font-size:12.5px;color:var(--acc);margin-left:auto}
+.tut .tsay{min-height:3.2em;max-width:860px;margin:12px 0 0}
+.tut .ttry{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;background:linear-gradient(180deg,#171b12,#141715);margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px;padding-bottom:10px}
+.tut .chip{cursor:pointer}.tut .chip rect{fill:#1b1f1c;stroke:#3a413b;stroke-width:1.5}.tut .chip text{fill:var(--ink)}
+.tut .chip.good rect{fill:rgba(62,224,143,.16);stroke:var(--cx)}.tut .chip.bad rect{fill:rgba(255,93,115,.14);stroke:var(--ca)}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}.shell{grid-template-columns:220px 1fr}main{padding:26px}#start .hero,#start .rows{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+  <h1>Oscillations</h1>
+  <p class="sub">A spinning arrow and a moving block, kept in step.</p>
+  <ol id="navlist"></ol>
+  <button class="reset" id="resetProg">Clear my progress</button>
+</nav>
+<main id="main">
+
+<section class="topic" id="start" data-title="Start here">
+  <div class="hero">
+    <div class="hcard lime"><div class="kick">Motion lab</div><div class="big">Oscillations</div>
+      <p>Every page in this book has one instrument at its centre: a turning arrow on a circle, the object it drives, and three graphs drawn from the same clock.</p>
+      <p style="margin-top:18px"><button class="b" data-go="next" style="background:#0b0d06;color:#d4ff3a;border-color:#0b0d06">Begin with SHM and the phasor</button></p></div>
+    <div class="hcard"><div class="kick">Colour code</div>
+      <div class="chips" style="margin-top:12px"><span style="color:var(--cx);border-color:var(--cx)">x displacement</span><span style="color:var(--cv);border-color:var(--cv)">v velocity</span><span style="color:var(--ca);border-color:var(--ca)">a acceleration</span><span style="color:var(--ce);border-color:var(--ce)">energy</span></div>
+      <p style="color:var(--soft);font-size:15.5px;margin-top:16px">The arrow is called a phasor. Its length is the amplitude, it turns at angular speed $\omega$, and its shadow on the horizontal line is the displacement $x$. Watch the dashed line drop from the arrow's tip to the block: they always share the same $x$.</p></div>
+  </div>
+  <div class="rows">
+    <div class="hcard"><div class="kick">01 Predict</div><h3>Commit first</h3><p>Before a run, the lab asks you to commit. Sometimes you pick an answer, sometimes you draw a graph with the mouse. Only then does the Run button wake up. After the run you can drag the time slider to any instant and read every quantity at that moment.</p></div>
+    <div class="hcard"><div class="kick">02 Solve</div><h3>Problems beside the theory</h3><p>Problems sit beside the theory they need. Type a number or tick an option and press Check. Your progress stays in this browser, so you can close the page and return.</p><p>Use <span class="kbd">Next</span> and <span class="kbd">Back</span> at the bottom of each page, or the list on the left.</p></div>
+  </div>
+  <div class="pager"><span></span><button class="b" data-go="next">Begin with SHM and the phasor</button></div>
+</section>
+
+<!-- ============ 1 SHM ============ -->
+<section class="topic" id="shm" data-title="SHM and the phasor">
+  <h2>SHM and the phasor</h2>
+  <p class="lede">A restoring force proportional to displacement gives motion that is exactly the shadow of uniform circular motion.</p>
+  <div class="lab" id="lab-shm"></div>
+  <div class="cols">
+  <div class="text">
+    <p>If a body feels $F=-kx$ about a mean position, Newton's law gives $\ddot x=-\omega^2 x$ with $\omega=\sqrt{k/m}$. The general solution is</p>
+    $$x=A\cos(\omega t+\phi),\qquad v=-A\omega\sin(\omega t+\phi),\qquad a=-\omega^2x .$$
+    <p>Picture a point moving round a circle of radius $A$ at constant angular speed $\omega$. At time $t$ its radius makes angle $\omega t+\phi$ with the horizontal, so its horizontal coordinate is $A\cos(\omega t+\phi)$. That is the whole of SHM. The phase $\phi$ is just where the arrow points at $t=0$.</p>
+    <p>Speed in terms of position follows from $\sin^2+\cos^2=1$:</p>
+    $$v=\omega\sqrt{A^2-x^2}.$$
+    <p>On the circle, velocity is the tip's tangential velocity $A\omega$ projected on the horizontal, so it leads $x$ by $90^\circ$. Acceleration is centripetal, $A\omega^2$, pointing to the centre, so it is opposite to $x$ and leads by $180^\circ$.</p>
+    <p>Times between positions are just angles divided by $\omega$. From the mean position to $A/2$ the arrow sweeps $30^\circ$, which takes $T/12$. From $A/2$ to the extreme it sweeps $60^\circ$, which takes $T/6$.</p>
+  </div>
+  <div class="probs" id="pr-shm"><h4>Problems on this page</h4></div>
+  </div>
+  <h3>Tutorial: time between two positions</h3>
+  <div class="tut" id="tut-circle"></div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next">Next: energy</button></div>
+</section>
+
+<!-- ============ 2 Energy ============ -->
+<section class="topic" id="energy" data-title="Energy in SHM">
+  <h2>Energy in SHM</h2>
+  <p class="lede">Energy sloshes between kinetic and potential twice every cycle while the total stays fixed.</p>
+  <div class="lab" id="lab-energy"></div>
+  <div class="cols">
+  <div class="text">
+    <p>With $U=\tfrac12kx^2$ and $K=\tfrac12mv^2=\tfrac12m\omega^2(A^2-x^2)=\tfrac12k(A^2-x^2)$,</p>
+    $$E=K+U=\tfrac12kA^2=\tfrac12m\omega^2A^2 .$$
+    <p>Both $K$ and $U$ go as $\cos^2$ or $\sin^2$ of the phase, so they oscillate at $2\omega$: period $T/2$. Their averages over a cycle are equal, each $E/2$.</p>
+    <p>Any potential with a smooth minimum is a spring for small displacements. Expanding about the minimum $x_0$,</p>
+    $$U(x)\approx U(x_0)+\tfrac12U''(x_0)(x-x_0)^2\quad\Rightarrow\quad k_{\text{eff}}=U''(x_0).$$
+    <p>If instead $U\propto|x|^n$, the motion is periodic but not simple harmonic, and dimensional reasoning gives $T\propto A^{1-n/2}$. Only $n=2$ makes the period independent of amplitude.</p>
+  </div>
+  <div class="probs" id="pr-energy"><h4>Problems on this page</h4></div>
+  </div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next">Next: spring systems</button></div>
+</section>
+
+<!-- ============ 3 Springs ============ -->
+<section class="topic" id="springs" data-title="Spring systems">
+  <h2>Spring systems</h2>
+  <p class="lede">Combine springs into one equivalent spring, and two free blocks into one reduced mass.</p>
+  <div class="lab" id="lab-springs"></div>
+  <div class="cols">
+  <div class="text">
+    <p><b>Series.</b> The same tension runs through every spring and the extensions add, so</p>
+    $$\frac1{k_s}=\frac1{k_1}+\frac1{k_2},\qquad x_1:x_2=\frac1{k_1}:\frac1{k_2}.$$
+    <p><b>Parallel.</b> Every spring has the same extension and the forces add, so $k_p=k_1+k_2$. A block between two springs fixed to opposite walls is also parallel: a displacement stretches one and compresses the other, and both forces point back.</p>
+    <p><b>Two blocks, one spring.</b> With no wall, the centre of mass moves uniformly. In the centre-of-mass frame each block oscillates with the same $\omega$, and the spring's extension obeys $\mu\ddot x=-kx$ with the reduced mass</p>
+    $$\mu=\frac{m_1m_2}{m_1+m_2},\qquad T=2\pi\sqrt{\mu/k}.$$
+    <p>The amplitudes about the centre of mass are in the inverse ratio of the masses, because the centre of mass does not move in that frame.</p>
+    <p><b>Vertical spring.</b> Gravity only shifts the mean position by $mg/k$; the period is unchanged.</p>
+  </div>
+  <div class="probs" id="pr-springs"><h4>Problems on this page</h4></div>
+  </div>
+  <h3>Tutorial: stretch it and count the forces</h3>
+  <div class="tut" id="tut-keff"></div>
+  <h3>Tutorial: two blocks on one spring</h3>
+  <div class="tut" id="tut-redm"></div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next">Next: pendulums</button></div>
+</section>
+
+<!-- ============ 4 Pendulums ============ -->
+<section class="topic" id="pend" data-title="Pendulums">
+  <h2>Pendulums</h2>
+  <p class="lede">Simple, physical, and the effective gravity a pendulum feels inside an accelerating box.</p>
+  <div class="lab" id="lab-pend"></div>
+  <div class="cols">
+  <div class="text">
+    <p><b>Simple pendulum.</b> For small $\theta$ the torque is $-mgL\theta$ and the moment of inertia is $mL^2$, giving $T=2\pi\sqrt{L/g}$.</p>
+    <p><b>Physical pendulum.</b> A rigid body pivoted at distance $d$ from its centre of mass has restoring torque $-mgd\,\theta$, so</p>
+    $$T=2\pi\sqrt{\frac{I_{\text{pivot}}}{mgd}} .$$
+    <p>A uniform rod pivoted at one end has $I=mL^2/3$ and $d=L/2$, so $T=2\pi\sqrt{2L/3g}$.</p>
+    <p><b>Accelerating frames.</b> In a frame with acceleration $\vec a_0$, every mass feels an extra pseudo-force $-m\vec a_0$. The pendulum hangs along, and oscillates about, the effective gravity</p>
+    $$\vec g_{\text{eff}}=\vec g-\vec a_0,\qquad T=2\pi\sqrt{L/|\vec g_{\text{eff}}|}.$$
+    <p>A lift accelerating up at $a$: $g_{\text{eff}}=g+a$. Accelerating down: $g-a$. In free fall $g_{\text{eff}}=0$ and the bob does not swing at all. A cart sliding freely down a smooth incline of angle $\alpha$ has $a_0=g\sin\alpha$ along the slope, leaving $g_{\text{eff}}=g\cos\alpha$.</p>
+    <figure class="photo">
+      <img src="img/metronome.jpg" alt="A black mechanical metronome with a sliding weight on its pendulum rod">
+      <figcaption><b>Why does this happen?</b> Slide the small weight up the rod of a metronome and it ticks slower. Recall the physical pendulum: moving mass away from the pivot raises $I$ a lot, while the rod's other mass sits below the pivot, so $mgd$ shrinks. Both push $T=2\pi\sqrt{I/mgd}$ up.
+      <span class="credit">Photo: Metronome Nikko by Vincent Quach (Invincible), Wikimedia Commons, CC BY-SA 3.0.</span></figcaption>
+    </figure>
+  </div>
+  <div class="probs" id="pr-pend"><h4>Problems on this page</h4></div>
+  </div>
+  <h3>Tutorial: effective g in an accelerating cart</h3>
+  <div class="tut" id="tut-geff"></div>
+  <h3>Tutorial: physical pendulum by torque</h3>
+  <div class="tut" id="tut-phys"></div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next">Next: combining SHMs</button></div>
+</section>
+
+<!-- ============ 5 Combining ============ -->
+<section class="topic" id="combine" data-title="Combining SHMs">
+  <h2>Combining SHMs</h2>
+  <p class="lede">Two oscillations of the same frequency along one line add like arrows.</p>
+  <div class="lab" id="lab-combine"></div>
+  <div class="cols">
+  <div class="text">
+    <p>Let $x_1=A_1\cos\omega t$ and $x_2=A_2\cos(\omega t+\delta)$. Both phasors turn together, so the angle between them never changes and their vector sum is a single arrow of fixed length turning at $\omega$. Its shadow is the sum $x_1+x_2$. By the cosine rule,</p>
+    $$A=\sqrt{A_1^2+A_2^2+2A_1A_2\cos\delta},\qquad \tan\varepsilon=\frac{A_2\sin\delta}{A_1+A_2\cos\delta}.$$
+    <p>In phase ($\delta=0$) the amplitudes add; in antiphase they subtract; at $90^\circ$ they add like perpendicular sides. For many equal arrows with a constant step in phase, draw them tip to tail and read off the closing side.</p>
+    <p>A product such as $\sin\omega t\cos\omega t=\tfrac12\sin2\omega t$ is also SHM, at double frequency. Rewriting powers with double-angle identities often reveals a shifted mean plus one SHM.</p>
+  </div>
+  <div class="probs" id="pr-combine"><h4>Problems on this page</h4></div>
+  </div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next">Next: damped and forced</button></div>
+</section>
+
+<!-- ============ 6 Damped ============ -->
+<section class="topic" id="damped" data-title="Damped and forced">
+  <h2>Damped and forced oscillations</h2>
+  <p class="lede">A light drag shrinks the phasor; a periodic push can feed it back.</p>
+  <div class="lab" id="lab-damped"></div>
+  <div class="cols">
+  <div class="text">
+    <p>With a drag force $-bv$, the equation $m\ddot x+b\dot x+kx=0$ has, for light damping,</p>
+    $$x=A_0e^{-\gamma t}\cos(\omega' t+\phi),\qquad \gamma=\frac{b}{2m},\qquad \omega'=\sqrt{\omega_0^2-\gamma^2}.$$
+    <p>The phasor now spirals inward. The amplitude falls by the same factor in every equal time interval, and energy, which goes as amplitude squared, falls as $e^{-2\gamma t}$.</p>
+    <p>Drive it with $F_0\cos\omega_d t$ and, once the transient dies, the body follows the driver at $\omega_d$ with amplitude</p>
+    $$A(\omega_d)=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega_d^2)^2+(2\gamma\omega_d)^2}} .$$
+    <p>The peak sits near $\omega_0$. Less damping makes it taller and narrower.</p>
+    <h3>Resonance curve</h3>
+    <div class="lab" id="lab-res"></div>
+    <figure class="photo">
+      <img src="img/swing.jpg" alt="Two empty playground swings hanging from chains">
+      <figcaption><b>Why does this happen?</b> A small push given once per swing builds a big amplitude, while the same push at random moments does little. Recall the resonance curve: driving at the natural frequency puts the force in step with the velocity, so every push adds energy.
+      <span class="credit">Photo: Swingset in playground by Brandon Couch (bccreativemedia), via Unsplash and Wikimedia Commons, CC0 (public domain).</span></figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="img/tacoma.jpg" alt="Opening day of the Tacoma Narrows Bridge, 1940">
+      <figcaption><b>Why does this happen?</b> Months after this opening day in 1940 the Tacoma Narrows Bridge twisted itself apart in a steady wind. Recall that amplitude grows whenever energy fed in per cycle beats the energy lost to damping. Here the wind's push was set by the bridge's own motion (flutter), a self-excited cousin of resonance rather than a simple frequency match.
+      <span class="credit">Photo: Opening day of the Tacoma Narrows Bridge, Wikimedia Commons, public domain.</span></figcaption>
+    </figure>
+  </div>
+  <div class="probs" id="pr-damped"><h4>Problems on this page</h4></div>
+  </div>
+  <div class="pager"><button class="b alt" data-go="prev">Back</button><button class="b" data-go="next" disabled>End of the book</button></div>
+</section>
+
+</main>
+</div>
+<div id="__status" hidden></div>
+
+<script>
+window.__errors=[];
+window.addEventListener('error',e=>{window.__errors.push(String(e.message));});
+const PI=Math.PI, TAU=2*PI;
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h)e.innerHTML=h;return e;};
+
+/* ---------------- progress ---------------- */
+const KEY='osc-livebook-v1';
+let P; try{P=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){P={};}
+P.solved=P.solved||{}; P.topic=P.topic||'start';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+
+/* ---------------- numbers ---------------- */
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,'').replace(/×/g,'*').replace(/π|pi/gi,'('+PI+')').replace(/√/g,'sqrt');
+  if(!s||!/^[0-9+\-*/().eEsqrt]*$/.test(s))return NaN;
+  try{const v=Function('sqrt','"use strict";return ('+s+')')(Math.sqrt);return typeof v==='number'?v:NaN;}catch(e){return NaN;}
+}
+
+/* ---------------- problem bank (answers checked by hand and in __selfTest) ---------------- */
+const PROBS={
+shm:[
+ {id:'s1',tag:'JEE Advanced style',type:'num',ans:Math.sqrt(65),tol:0.01,unit:'m/s',
+  stem:'A particle in SHM along a line has speeds 8 m/s, 7 m/s and 4 m/s at three points 1 m apart (in that order, moving away from the mean). Find its maximum speed.',
+  sol:'Use $v^2=\\omega^2(A^2-x^2)$ at $x,\\,x+1,\\,x+2$: $64-49=\\omega^2(2x+1)$ and $49-16=\\omega^2(2x+3)$. Subtracting, $18=2\\omega^2$, so $\\omega^2=9$ and $x=1/3$ m. Then $v_{max}^2=\\omega^2A^2=64+9\\cdot\\tfrac19=65$, $v_{max}=\\sqrt{65}\\approx8.06$ m/s.'},
+ {id:'s2',tag:'JEE 2001',type:'mcq',ans:[0],opts:['$T_1\\lt T_2$','$T_1>T_2$','$T_1=T_2$','$T_1=2T_2$'],
+  stem:'A particle moves in SHM between $x=-A$ and $x=+A$. It takes $T_1$ to go from $0$ to $A/2$ and $T_2$ from $A/2$ to $A$. Then',
+  sol:'The phasor sweeps $30^\\circ$ for the first part and $60^\\circ$ for the second, so $T_1=T/12$, $T_2=T/6$.'},
+ {id:'s3',tag:'Phasor timing',type:'num',ans:1/3,tol:0.01,unit:'s',
+  stem:'Period $T=2$ s. Find the shortest time to go from $x=+A/2$ to $x=-A/2$.',
+  sol:'$x=A/2$ is at phase $60^\\circ$ and $x=-A/2$ at $120^\\circ$. The arrow turns $60^\\circ$, i.e. $T/6=1/3$ s.'},
+ {id:'s4',tag:'JEE 1998',type:'mcq',ans:[0],opts:['$T\\propto 1/\\sqrt a$','$T$ independent of $a$','$T\\propto\\sqrt a$','$T\\propto a^{3/2}$'],
+  stem:'A particle oscillates in potential $V(x)=k|x|^3$ with amplitude $a$. Its period $T$ is',
+  sol:'For $U\\propto|x|^n$, $T\\propto a^{1-n/2}$. With $n=3$: $T\\propto a^{-1/2}$. Check by dimensions: $k$ has units J/m³, the only time from $m,k,a$ is $\\sqrt{m/(ka)}$.'}
+],
+energy:[
+ {id:'e1',tag:'Energy split',type:'num',ans:0.75,tol:0.005,unit:'of E',
+  stem:'What fraction of the total energy is kinetic when $x=A/2$? (decimal)',
+  sol:'$K/E=(A^2-x^2)/A^2=1-\\tfrac14=0.75$.'},
+ {id:'e2',tag:'Subjective',type:'num',ans:4,tol:0.01,unit:'rad/s',
+  stem:'A 0.1 kg particle in SHM of amplitude 0.1 m has kinetic energy $8\\times10^{-3}$ J at the mean position. Find $\\omega$.',
+  sol:'$\\tfrac12m\\omega^2A^2=8\\times10^{-3}$ gives $0.0005\\,\\omega^2=0.008$, $\\omega^2=16$, $\\omega=4$ rad/s. With initial phase $45^\\circ$: $y=0.1\\sin(4t+\\pi/4)$.'},
+ {id:'e3',tag:'JEE 1999',type:'mcq',ans:[3],opts:['At points away from the origin the particle is in unstable equilibrium','For any finite nonzero $x$ the force points away from the origin','If total energy is $k/2$, kinetic energy is least at the origin','For small displacements from $x=0$ the motion is simple harmonic'],
+  stem:'A particle moves on the x-axis in $U(x)=k\\,[1-e^{-x^2}]$, $k>0$. Then',
+  sol:'$U$ has a minimum at $x=0$ with $U\'\'(0)=2k$, so small oscillations are SHM. The force $-dU/dx=-2kxe^{-x^2}$ always points toward the origin, and $K$ is greatest where $U$ is least.'}
+],
+springs:[
+ {id:'k1',tag:'Series',type:'num',ans:2*PI/10,tol:0.01,unit:'s',
+  stem:'Springs of 200 N/m and 300 N/m are joined in series and carry a 1.2 kg block on a smooth floor. Find the period.',
+  sol:'$k_s=\\dfrac{200\\cdot300}{500}=120$ N/m, $\\omega=\\sqrt{120/1.2}=10$ rad/s, $T=2\\pi/10\\approx0.628$ s.'},
+ {id:'k2',tag:'JEE Advanced style',type:'num',ans:12,tol:0.01,unit:'cm',
+  stem:'Blocks A (2 kg) and B (3 kg) on a smooth floor are joined by a spring of 120 N/m, initially relaxed. A is given 2 m/s away from B. Find the amplitude of A\'s oscillation about the centre of mass.',
+  sol:'$v_{cm}=\\dfrac{2\\cdot2}{5}=0.8$ m/s. $\\mu=1.2$ kg, $\\omega=\\sqrt{120/1.2}=10$ rad/s. A\'s speed relative to the CM is $1.2$ m/s at its mean position, so amplitude $=1.2/10=0.12$ m $=12$ cm, and $x_A=0.8t+0.12\\sin10t$.'},
+ {id:'k3',tag:'JEE 2004',type:'mcq',ans:[1],opts:['$kA$','$kA/2$','zero','$\\mu_s mg$'],
+  stem:'Block Q of mass $m$ rests on block P of equal mass on a smooth floor; P is tied to a wall by a spring $k$. They move together in SHM of amplitude $A$. The largest friction force between P and Q is',
+  sol:'Together, $\\omega^2=k/2m$. Friction alone accelerates Q: $f_{max}=m\\omega^2A=kA/2$.'},
+ {id:'k4',tag:'JEE 2008',type:'mcq',ans:[2],opts:['4','2','1/2','1/4'],
+  stem:'A block sits between springs $k$ (left) and $4k$ (right) whose far ends press on loose supports against two walls. It is pushed left by $x$ and released, and travels a distance $y$ to the right of equilibrium. Find $y/x$.',
+  sol:'Pushing left loads only the $k$ spring; moving right, only the $4k$ spring pushes back. Energy: $\\tfrac12kx^2=\\tfrac12(4k)y^2$, so $y/x=1/2$.'},
+ {id:'k5',tag:'REE 2001',type:'mcq',ans:[0],opts:['$\\dfrac1{2\\pi}\\sqrt{\\dfrac{2B(m_1+m_2)}{m_1m_2}}$','$\\dfrac1{2\\pi}\\sqrt{\\dfrac{B(m_1+m_2)}{m_1m_2}}$','$\\dfrac1{2\\pi}\\sqrt{\\dfrac{2B}{m_1+m_2}}$','$\\dfrac1{2\\pi}\\sqrt{\\dfrac{B}{2(m_1+m_2)}}$'],
+  stem:'A diatomic molecule (masses $m_1,m_2$) has $V(r)=-A+B(r-r_0)^2$. Its vibration frequency is',
+  sol:'$k=V\'\'=2B$, and the two atoms share one bond, so use $\\mu=m_1m_2/(m_1+m_2)$: $f=\\frac1{2\\pi}\\sqrt{2B/\\mu}$.'}
+],
+pend:[
+ {id:'p1',tag:'JEE 2005',type:'mcq',ans:[2],opts:['5/6','11/10','6/5','5/4'],
+  stem:'A pendulum has period $T_1$. Its support then moves up as $y=kt^2$ with $k=1$ m/s². The new period is $T_2$. Find $(T_1/T_2)^2$ (take $g=10$ m/s²).',
+  sol:'$a=\\ddot y=2$ m/s² upward, so $g_{eff}=12$. $(T_1/T_2)^2=g_{eff}/g=12/10=6/5$.'},
+ {id:'p2',tag:'JEE 2000',type:'mcq',ans:[0],opts:['$2\\pi\\sqrt{L/(g\\cos\\alpha)}$','$2\\pi\\sqrt{L/(g\\sin\\alpha)}$','$2\\pi\\sqrt{L/g}$','$2\\pi\\sqrt{L/(g\\tan\\alpha)}$'],
+  stem:'A pendulum of length $L$ hangs from the roof of a vehicle running freely down a smooth incline of angle $\\alpha$. Its period is',
+  sol:'$\\vec g_{eff}=\\vec g-\\vec a_0$ with $a_0=g\\sin\\alpha$ along the slope leaves the component $g\\cos\\alpha$ normal to it.'},
+ {id:'p3',tag:'JEE Advanced',type:'mcq',ans:[2],opts:['$\\frac1{2\\pi}\\sqrt{2k/M}$','$\\frac1{2\\pi}\\sqrt{k/M}$','$\\frac1{2\\pi}\\sqrt{6k/M}$','$\\frac1{2\\pi}\\sqrt{24k/M}$'],
+  stem:'A uniform rod (mass $M$, length $L$) pivoted at its centre swings in a horizontal plane, its two ends tied to springs of constant $k$. The frequency of small oscillation is',
+  sol:'Each end moves $\\tfrac L2\\theta$, torque $=2k(\\tfrac L2)^2\\theta=\\tfrac12kL^2\\theta$. With $I=ML^2/12$, $\\omega^2=6k/M$.'},
+ {id:'p4',tag:'Physical pendulum',type:'num',ans:2,tol:0.01,unit:'s',
+  stem:'A uniform rod 1.5 m long swings about one end. Take $g=\\pi^2$ m/s². Find its period.',
+  sol:'$T=2\\pi\\sqrt{2L/3g}=2\\pi\\sqrt{1/\\pi^2}=2$ s.'},
+ {id:'p5',tag:'Lift',type:'num',ans:4/Math.sqrt(3),tol:0.01,unit:'s',
+  stem:'A pendulum has period 2 s at rest. Find its period in a lift accelerating downward at $g/4$.',
+  sol:'$g_{eff}=3g/4$, so $T=2/\\sqrt{3/4}=4/\\sqrt3\\approx2.31$ s.'}
+],
+combine:[
+ {id:'c1',tag:'JEE 1999 (more than one)',type:'multi',ans:[0,2],opts:['Resultant amplitude is $(1+\\sqrt2)a$','Phase of the resultant relative to the first is $90^\\circ$','Energy of the resultant is $(3+2\\sqrt2)$ times that of one motion','The resultant is not simple harmonic'],
+  stem:'Three SHMs along one line, each of amplitude $a$ and equal period, each $45^\\circ$ ahead of the previous, are superposed.',
+  sol:'Tip to tail, the outer two arrows sit at $\\pm45^\\circ$ to the middle one, adding $2a\\cos45^\\circ=\\sqrt2a$ along it: $A=(1+\\sqrt2)a$, phase $45^\\circ$ relative to the first. Energy $\\propto A^2=(3+2\\sqrt2)a^2$.'},
+ {id:'c2',tag:'Phasor sum',type:'num',ans:5,tol:0.01,unit:'cm',
+  stem:'$x_1=3\\sin\\omega t$ cm and $x_2=4\\cos\\omega t$ cm. Find the amplitude of $x_1+x_2$.',
+  sol:'The arrows are $90^\\circ$ apart: $\\sqrt{9+16}=5$ cm.'},
+ {id:'c3',tag:'JEE 2006 (more than one)',type:'multi',ans:[0,1,3],opts:['SHM for any $A,B,C$ (except $C=0$)','If $A=-B$, $C=2B$: amplitude $|B\\sqrt2|$','If $A=B$, $C=0$','If $A=B$, $C=2B$: amplitude $|B|$'],
+  stem:'$x=A\\sin^2\\omega t+B\\cos^2\\omega t+C\\sin\\omega t\\cos\\omega t$ represents SHM',
+  sol:'$x=\\tfrac{A+B}2+\\tfrac{B-A}2\\cos2\\omega t+\\tfrac C2\\sin2\\omega t$: SHM about a shifted mean, amplitude $\\tfrac12\\sqrt{(B-A)^2+C^2}$, unless both coefficients vanish ($A=B$, $C=0$ gives a constant).'}
+],
+damped:[
+ {id:'d1',tag:'Decay',type:'num',ans:0.125,tol:0.005,unit:'of A₀',
+  stem:'Lightly damped amplitude halves in 10 oscillations. What fraction of the starting amplitude is left after 30 oscillations?',
+  sol:'Equal times give equal factors: $(1/2)^3=0.125$.'},
+ {id:'d2',tag:'Decay',type:'num',ans:1/16,tol:0.002,unit:'of E₀',
+  stem:'For the same oscillator, what fraction of the starting energy is left after 20 oscillations?',
+  sol:'Amplitude $(1/2)^2=1/4$, energy $\\propto A^2$: $1/16=0.0625$.'},
+ {id:'d3',tag:'Concept',type:'mcq',ans:[1],opts:['Shorter and broader','Taller and narrower','Same height, shifted to higher $\\omega_d$','Unchanged'],
+  stem:'The damping of a driven oscillator is reduced. Its amplitude–frequency curve becomes',
+  sol:'At $\\omega_d\\approx\\omega_0$ the denominator is about $2\\gamma\\omega_0$, so the peak grows as $1/\\gamma$, and its width shrinks with $\\gamma$.'}
+]};
+
+/* ---------------- checker ---------------- */
+function checkAnswer(p,given){
+  if(p.type==='num'){const v=parseNum(given);if(!isFinite(v))return false;return Math.abs(v-p.ans)<=Math.max(p.tol*Math.abs(p.ans),1e-9);}
+  const g=[...given].map(Number).sort((a,b)=>a-b);const a=[...p.ans].sort((a,b)=>a-b);
+  return g.length===a.length&&g.every((x,i)=>x===a[i]);
+}
+function renderProbs(){
+  for(const tid in PROBS){
+    const box=$('#pr-'+tid);
+    PROBS[tid].forEach((p,i)=>{
+      const d=el('div',{class:'prob'+(P.solved[p.id]?' done':''),id:'prob-'+p.id});
+      let h=`<div class="tag">Q${i+1}, ${p.tag}</div><div class="stem">${p.stem}</div>`;
+      if(p.type==='num')h+=`<div class="row"><input type="text" aria-label="answer"><span class="unit">${p.unit}</span><button class="b alt">Check</button></div>`;
+      else{h+=p.opts.map((o,j)=>`<label class="ch"><input type="${p.type==='mcq'?'radio':'checkbox'}" name="r-${p.id}" value="${j}"> (${'ABCD'[j]}) ${o}</label>`).join('')+`<div class="row" style="margin-top:6px"><button class="b alt">Check</button></div>`;}
+      h+=`<div class="msg"></div><details><summary>Show the working</summary><p>${p.sol}</p></details>`;
+      d.innerHTML=h;
+      box.appendChild(d);
+      $('button',d).onclick=()=>{
+        const given=p.type==='num'?$('input',d).value:[...d.querySelectorAll('input:checked')].map(x=>x.value);
+        const ok=checkAnswer(p,given);const m=$('.msg',d);
+        m.className='msg '+(ok?'ok':'no');
+        m.textContent=ok?'Correct.':(p.type==='num'&&!isFinite(parseNum(given))?'Enter a number (fractions, sqrt() and pi are fine).':'Not yet. Try again, or open the working.');
+        if(ok){P.solved[p.id]=1;d.classList.add('done');save();renderNav();}
+      };
+    });
+  }
+}
+
+/* ---------------- the phasor lab engine ---------------- */
+const COL={x:'#3ee08f',v:'#a594ff',a:'#ff5d73',e:'#ffb547',grey:'#59615a',ink:'#eef2ea',soft:'#8d978f',acc:'#d4ff3a'};
+function Lab(host,cfg){
+  const L=this; L.cfg=cfg; L.t=0; L.running=false; L.revealT=0; L.step=0; L.sketch=[]; L.drawing=false;
+  L.par=Object.assign({},cfg.params);
+  host.innerHTML='';
+  const leg=el('div',{class:'legend'});
+  leg.innerHTML=(cfg.legend||[['x','displacement x'],['v','velocity v'],['a','acceleration a']]).map(([c,n])=>`<span><i style="background:${COL[c]}"></i>${n}</span>`).join('');
+  host.appendChild(leg);
+  const cv=el('canvas',{class:'main'}); host.appendChild(cv); L.cv=cv;
+  const bar=el('div',{class:'labbar'}); host.appendChild(bar);
+  L.runB=el('button',{class:'b'},'Run'); bar.appendChild(L.runB);
+  L.pauseB=el('button',{class:'b alt'},'Pause'); bar.appendChild(L.pauseB);
+  const ts=el('label',{class:'tslider'}); ts.innerHTML='t <input type="range" min="0" max="1000" value="0"> <span class="val"></span>'; bar.appendChild(ts);
+  L.tIn=$('input',ts); L.tVal=$('.val',ts);
+  L.controls={};
+  (cfg.controls||[]).forEach(c=>{
+    const lb=el('label');
+    if(c.options){lb.innerHTML=c.label+' <select>'+c.options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')+'</select>';
+      const s=$('select',lb); s.value=L.par[c.key]; s.onchange=()=>{L.par[c.key]=s.value;L.changed();};L.controls[c.key]={set:v=>{s.value=v;}};}
+    else{lb.innerHTML=`${c.label} <input type="range" min="${c.min}" max="${c.max}" step="${c.step}"> <span class="val"></span>`;
+      const r=$('input',lb),v=$('.val',lb);const show=()=>{v.textContent=c.fmt?c.fmt(L.par[c.key]):(+L.par[c.key]).toFixed(2);};
+      r.value=L.par[c.key];show();r.oninput=()=>{L.par[c.key]=+r.value;show();L.changed();};
+      L.controls[c.key]={set:x=>{r.value=x;show();}};}
+    bar.appendChild(lb);
+  });
+  L.ro=el('div',{class:'readout'}); L.ro.innerHTML=cfg.hint||''; host.insertBefore(L.ro,bar);
+  L.pr=el('div',{class:'predict'}); host.appendChild(L.pr);
+  L.tIn.oninput=()=>{if(L.revealT<=0)return;L.running=false;L.t=(+L.tIn.value/1000)*L.revealT;L.draw();};
+  L.runB.onclick=()=>L.run();
+  L.pauseB.onclick=()=>{if(L.running)L.running=false;else if(L.revealT>0){L.running=true;L.loop();}};
+  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  const hit=p=>(L.hot||[]).find(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h);
+  cv.addEventListener('pointerdown',e=>{const p=pt(e);const h=hit(p);
+    if(h){if(h.drag){L.dragH=h;L.dragFrom=p;cv.setPointerCapture(e.pointerId);h.drag.move&&h.drag.move(L,p.x,p.y);}else h.click(L);return;}
+    if(L.sketchActive()){L.drawing=true;L.sketch=[];L.addPt(e);cv.setPointerCapture(e.pointerId);return;}
+    L.graphClick(p);});
+  cv.addEventListener('pointermove',e=>{const p=pt(e);if(L.drawing)L.addPt(e);else if(L.dragH){L.dragH.drag.move&&L.dragH.drag.move(L,p.x,p.y);}else cv.style.cursor=hit(p)?'pointer':(L.sketchActive()?'crosshair':'default');});
+  cv.addEventListener('pointerup',e=>{const p=pt(e);if(L.dragH){const h=L.dragH;L.dragH=null;h.drag.up(L,p.x,p.y,Math.hypot(p.x-L.dragFrom.x,p.y-L.dragFrom.y)<6);L.draw();return;}
+    if(L.drawing){L.drawing=false;if(L.sketch.length>8){L.predicted=true;L.renderPredict();}}});
+  new ResizeObserver(()=>L.size()).observe(cv);
+  L.size(); L.renderPredict();
+}
+Lab.prototype.size=function(){const r=this.cv.getBoundingClientRect();const d=window.devicePixelRatio||1;this.W=r.width||900;this.H=400;this.cv.width=this.W*d;this.cv.height=this.H*d;this.ctx=this.cv.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0);this.draw();};
+Lab.prototype.model=function(){return this.cfg.model(this.par);};
+Lab.prototype.cur=function(){return this.cfg.predicts&&this.cfg.predicts[this.step];};
+Lab.prototype.sketchActive=function(){const p=this.cur();return p&&p.type==='sketch'&&!this.done&&!this.running;};
+Lab.prototype.geom=function(){const W=this.W;const g={cx:150,cy:118,R:84,gx0:Math.max(330,W*0.34),gx1:W-18,rows:[]};const top=22,h=(this.H-top-20)/3;for(let i=0;i<3;i++)g.rows.push({y0:top+i*h,h:h-14});return g;};
+Lab.prototype.addPt=function(e){const r=this.cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const g=this.geom();const row=g.rows[this.cur().row];
+  if(x<g.gx0||x>g.gx1)return;const tt=(x-g.gx0)/(g.gx1-g.gx0);const yy=Math.max(-1.1,Math.min(1.1,-(y-(row.y0+row.h/2))/(row.h/2*0.85)));this.sketch.push([tt,yy]);this.draw();};
+Lab.prototype.changed=function(){this.running=false;this.t=0;this.revealT=0;this.done=false;this.draw();};
+Lab.prototype.say=function(h){this.ro.innerHTML=h;if(window.renderMathInElement)renderMathInElement(this.ro,KOPTS);};
+Lab.prototype.freeze=function(t){const L=this;L.running=false;L.t=t;if(L.revealT>0)L.tIn.value=Math.round(Math.min(1,t/L.revealT)*1000);L.draw();};
+Lab.prototype.graphClick=function(p){const L=this,g=L.geom(),M=L.model();if(p.x<g.gx0||p.x>g.gx1||p.y>g.rows[2].y0+g.rows[2].h+6)return;
+  if(L.revealT<=0){L.say('Run the lab first. Then click any point on a graph to jump the arrow and the object to that instant.');return;}
+  const tt=Math.min(L.revealT,(p.x-g.gx0)/(g.gx1-g.gx0)*M.tmax);L.freeze(tt);
+  const ph=M.phasors(tt).filter(q=>!q.ghost);const a=ph.length?((ph[0].ang%TAU+TAU)%TAU*180/PI):0;
+  L.say(`<b>Graph point t = ${tt.toFixed(2)} s.</b> `+(L.cfg.atTime?L.cfg.atTime(L,tt,M):`The arrow has turned to ${a.toFixed(0)}°. The block sits right under the arrow's tip, and every graph shows its dot at the same instant.`));};
+Lab.prototype.addHot=function(h){const c=this.ctx;this.hot.push(h);c.save();
+  if(h.kind==='dot'){const x=h.x+h.w/2,y=h.y+h.h/2;c.fillStyle=h.on?COL.acc:'#141715';c.strokeStyle=COL.acc;c.lineWidth=2;c.beginPath();c.arc(x,y,h.r||6,0,TAU);c.fill();c.stroke();
+    if(h.label){c.fillStyle=h.on?COL.acc:COL.soft;c.font='11px JetBrains Mono, monospace';const tw=c.measureText(h.label).width;c.fillText(h.label,x-tw/2,h.ly!=null?h.ly:y+19);}}
+  else if(h.kind==='tile'){c.fillStyle=h.on?'#2a3312':'#1b1f1c';c.strokeStyle=h.on?COL.acc:'#333a34';c.lineWidth=h.on?2:1;c.beginPath();c.roundRect?c.roundRect(h.x,h.y,h.w,h.h,5):c.rect(h.x,h.y,h.w,h.h);c.fill();c.stroke();
+    c.fillStyle=h.on?COL.acc:COL.ink;c.font='12px Atkinson Hyperlegible, sans-serif';const tw=c.measureText(h.label).width;c.fillText(h.label,h.x+h.w/2-tw/2,h.y+h.h/2+4);}
+  c.restore();};
+Lab.prototype.renderPredict=function(){
+  const L=this,p=L.cur(),box=L.pr;
+  if(!p){box.innerHTML='<div class="step">Free play</div><p class="q" style="font-weight:400">Every prediction on this lab is done. Change anything and press Run, then scrub with the time slider.</p>';L.runB.disabled=false;return;}
+  const n=L.cfg.predicts.length;
+  let h=`<div class="step">Prediction ${L.step+1} of ${n}</div><p class="q">${p.q}</p>`;
+  if(p.type==='choice')h+='<div class="opts">'+p.options.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')+'</div>';
+  else h+=`<p style="margin:0;font-size:15px;color:#8d978f">Draw on the <b>${['top','middle','bottom'][p.row]}</b> graph, left to right, with the mouse.${L.predicted?' Sketch saved. Redraw if you like.':''}</p>`;
+  h+='<div class="verdict"></div>';
+  box.innerHTML=h;
+  if(L.done){L.showVerdict();}
+  else L.runB.disabled=!L.predicted;
+  box.querySelectorAll('.opts button').forEach(b=>{
+    if(L.pick!=null&&+b.dataset.i===L.pick)b.classList.add('pick');
+    b.onclick=()=>{if(L.done)return;L.pick=+b.dataset.i;L.predicted=true;L.renderPredict();};
+  });
+  if(window.renderMathInElement)renderMathInElement(box,KOPTS);
+};
+Lab.prototype.showVerdict=function(){
+  const L=this,p=L.cur(),v=$('.verdict',L.pr);let ok;
+  if(p.type==='choice'){ok=L.pick===p.correct;L.pr.querySelectorAll('.opts button').forEach(b=>{const i=+b.dataset.i;b.classList.remove('pick');if(i===p.correct)b.classList.add('good');else if(i===L.pick)b.classList.add('bad');});}
+  else{ok=L.sketchScore()<0.3;}
+  v.innerHTML=`<p style="margin:0 0 8px"><b>${ok?'Your prediction matches the run.':'The run disagrees with your prediction.'}</b> ${p.explain}</p>`;
+  const nb=el('button',{class:'b'},L.step+1<L.cfg.predicts.length?'Next prediction':'Finish predictions');
+  nb.onclick=()=>{L.step++;L.done=false;L.predicted=false;L.pick=null;L.sketch=[];const q=L.cur();if(q&&q.setup){q.setup(L.par);for(const k in L.controls)L.controls[k].set(L.par[k]);}L.changed();L.renderPredict();};
+  v.appendChild(nb);
+  if(window.renderMathInElement)renderMathInElement(v,KOPTS);
+};
+Lab.prototype.sketchScore=function(){
+  const L=this,p=L.cur(),M=L.model(),rowf=M.rows[p.row];const tmax=M.tmax;let mx=1e-9;
+  for(let i=0;i<=200;i++){const y=rowf.fs[0](i/200*tmax);mx=Math.max(mx,Math.abs(y));}
+  let err=0,n=0;const pts=L.sketch.slice().sort((a,b)=>a[0]-b[0]);
+  if(pts.length<5||pts[pts.length-1][0]-pts[0][0]<0.6)return 9;
+  for(const [tt,yy] of pts){err+=Math.abs(yy-rowf.fs[0](tt*tmax)/mx);n++;}
+  return err/n;
+};
+Lab.prototype.run=function(){const L=this;if(L.runB.disabled)return;L.t=0;L.revealT=0;L.running=true;L.last=null;L.loop();};
+Lab.prototype.loop=function(){
+  const L=this;if(L.loopOn)return;L.loopOn=true;
+  const f=ts=>{
+    if(!L.running){L.loopOn=false;return;}
+    const M=L.model();const dt=L.last==null?0:Math.min(0.05,(ts-L.last)/1000);L.last=ts;
+    L.t+=dt*M.speed;
+    if(L.t>=M.tmax){L.t=M.tmax;L.running=false;L.revealT=M.tmax;L.onEnd();}
+    L.revealT=Math.max(L.revealT,L.t);
+    L.tIn.value=L.revealT>0?Math.round(L.t/L.revealT*1000):0;
+    L.draw();
+    if(L.running)requestAnimationFrame(f);else{L.loopOn=false;L.last=null;}
+  };
+  requestAnimationFrame(f);
+};
+Lab.prototype.onEnd=function(){const L=this;if(L.cur()&&L.predicted&&!L.done){L.done=true;L.renderPredict();}L.tIn.value=1000;L.draw();};
+Lab.prototype.draw=function(){
+  const L=this,c=L.ctx;if(!c)return;const M=L.model(),g=L.geom(),t=L.t;
+  c.clearRect(0,0,L.W,L.H);c.font='13px JetBrains Mono, monospace';
+  L.tVal.textContent=t.toFixed(2)+' s';
+  /* reference circle */
+  c.strokeStyle='#2c322d';c.lineWidth=1;c.beginPath();c.arc(g.cx,g.cy,g.R,0,TAU);c.stroke();
+  c.beginPath();c.moveTo(g.cx-g.R-14,g.cy);c.lineTo(g.cx+g.R+14,g.cy);c.moveTo(g.cx,g.cy-g.R-10);c.lineTo(g.cx,g.cy+g.R+10);c.stroke();
+  const ph=M.phasors(t);let tip={x:g.cx,y:g.cy};
+  ph.forEach(p=>{const sx=p.from==='origin'?g.cx:tip.x,sy=p.from==='origin'?g.cy:tip.y;const ex=sx+p.r*g.R*Math.cos(p.ang),ey=sy-p.r*g.R*Math.sin(p.ang);
+    c.strokeStyle=p.color;c.lineWidth=p.w||3;c.beginPath();c.moveTo(sx,sy);c.lineTo(ex,ey);c.stroke();
+    c.fillStyle=p.color;c.beginPath();c.arc(ex,ey,p.w?3:4.5,0,TAU);c.fill();if(!p.ghost)tip={x:ex,y:ey};
+    if(p.label){c.fillText(p.label,ex+6,ey-6);} });
+  const main=M.tip?M.tip(t):{x:tip.x,y:tip.y};
+  const xs=M.xs(t); /* normalized -1..1 displacement shown in system */
+  const sysX=g.cx+xs*g.R;
+  c.setLineDash([4,4]);c.strokeStyle='#5d665e';c.lineWidth=1;c.beginPath();c.moveTo(main.x,main.y);c.lineTo(sysX,M.sysY||300);c.stroke();c.setLineDash([]);
+  M.drawSystem(c,g,t,sysX);
+  /* graphs */
+  const tmax=M.tmax;const X=tt=>g.gx0+(tt/tmax)*(g.gx1-g.gx0);
+  M.rows.forEach((row,i)=>{
+    const r=g.rows[i];const mid=row.positive?r.y0+r.h:r.y0+r.h/2;const amp=row.positive?r.h*0.9:r.h/2*0.85;
+    c.strokeStyle='#222722';c.lineWidth=1;c.beginPath();c.moveTo(g.gx0,mid);c.lineTo(g.gx1,mid);c.stroke();
+    c.beginPath();c.moveTo(g.gx0,r.y0);c.lineTo(g.gx0,r.y0+r.h);c.stroke();
+    c.fillStyle=COL.soft;c.fillText(row.name,g.gx0-c.measureText(row.name).width-8,mid+4);
+    let mx=row.scale||0;if(!mx){for(let k=0;k<=300;k++)for(const f of row.fs)mx=Math.max(mx,Math.abs(f(k/300*tmax)));}mx=mx||1;
+    if(row.ghost){c.strokeStyle=COL.grey;c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();for(let k=0;k<=400;k++){const tt=k/400*tmax;const y=mid-row.ghost(tt)/mx*amp;k?c.lineTo(X(tt),y):c.moveTo(X(tt),y);}c.stroke();c.setLineDash([]);}
+    const pr=L.cur();
+    if(pr&&pr.type==='sketch'&&pr.row===i&&L.sketch.length){c.strokeStyle='#ffb547';c.lineWidth=2.5;c.beginPath();L.sketch.forEach(([tt,yy],k)=>{const px=g.gx0+tt*(g.gx1-g.gx0),py=mid-yy*amp;k?c.lineTo(px,py):c.moveTo(px,py);});c.stroke();c.fillStyle='#ffb547';c.fillText('your sketch',g.gx1-90,r.y0+12);}
+    if(pr&&pr.type==='sketch'&&pr.row===i&&!L.sketch.length&&!L.done){c.fillStyle='#ffb547';c.fillText('draw your prediction here',g.gx0+12,r.y0+14);}
+    row.fs.forEach((f,j)=>{c.strokeStyle=COL[row.cols[j]];c.lineWidth=2.2;c.beginPath();const end=L.revealT;for(let k=0;k<=500;k++){const tt=k/500*tmax;if(tt>end+1e-9)break;const y=mid-f(tt)/mx*amp;k?c.lineTo(X(tt),y):c.moveTo(X(tt),y);}c.stroke();
+      if(L.revealT>0){c.fillStyle=COL[row.cols[j]];c.beginPath();c.arc(X(t),mid-f(t)/mx*amp,4,0,TAU);c.fill();}});
+  });
+  /* time cursor and period ticks */
+  c.strokeStyle='rgba(212,255,58,.5)';c.lineWidth=1;c.beginPath();c.moveTo(X(t),g.rows[0].y0-6);c.lineTo(X(t),g.rows[2].y0+g.rows[2].h+4);c.stroke();
+  if(M.T&&isFinite(M.T)){c.fillStyle=COL.soft;for(let k=1;k*M.T<=tmax+1e-9;k++){const px=X(k*M.T);c.fillRect(px-0.5,L.H-16,1,6);c.fillText(k===1?'T':k+'T',px+3,L.H-4);}}
+  if(M.note){c.fillStyle=COL.ink;c.font='14px Atkinson Hyperlegible, sans-serif';M.note(t).forEach((s,i)=>c.fillText(s,14,16+i*18));}
+  L.hot=[];if(L.cfg.overlay)L.cfg.overlay(L,c,g,t,M);
+};
+
+/* drawing helpers */
+function spring(c,x0,x1,y,coils=10,amp=9){c.beginPath();c.moveTo(x0,y);const n=coils*2,lead=8,len=x1-x0-2*lead;c.lineTo(x0+lead,y);for(let i=1;i<=n;i++)c.lineTo(x0+lead+len*i/n-len/n/2,y+(i%2?-amp:amp));c.lineTo(x1-lead,y);c.lineTo(x1,y);c.stroke();}
+function wall(c,x,y,h){c.fillStyle='#3a413b';c.fillRect(x-8,y-h/2,8,h);}
+function block(c,x,y,w,h,col,label){c.fillStyle=col;c.fillRect(x-w/2,y-h/2,w,h);if(label){c.fillStyle='#0b0d06';c.font='12px JetBrains Mono, monospace';c.fillText(label,x-c.measureText(label).width/2,y+4);}}
+const deriv=(f,t)=>(f(t+1e-4)-f(t-1e-4))/2e-4;
+function xva(xf){const v=t=>deriv(xf,t),a=t=>deriv(v,t);return[{name:'x',fs:[xf],cols:['x']},{name:'v',fs:[v],cols:['v']},{name:'a',fs:[a],cols:['a']}];}
+
+/* ---------- lab 1: SHM ---------- */
+const labs={};
+const pct=v=>Math.round(v*100)+'%';
+const POS=[[-1,'−A','left extreme'],[-0.5,'−A/2','halfway point on the left'],[0,'0','mean position'],[0.5,'A/2','halfway point on the right'],[1,'A','right extreme']];
+function posDots(L,g,A,read){POS.forEach(([k,lab,name])=>{const x=g.cx+k*A*g.R;
+  L.addHot({kind:'dot',x:x-10,y:328,w:20,h:20,label:lab,on:L.sel===k,click:L=>{L.sel=k;const p=L.par,ph=p.phi||0;const t=((Math.acos(k)-ph)%TAU+TAU)%TAU/p.w;L.freeze(t);L.say(read(k,name));}});});}
+function tiles(L,list,y,w,isOn,pick){list.forEach(([v,lab],i)=>L.addHot({kind:'tile',x:14+i*(w+6),y,w,h:28,label:lab,on:isOn(v),click:L=>pick(L,v)}));}
+function shmRead(k,name){const s=Math.sqrt(1-k*k);return `<b>At the ${name}.</b> Speed: ${s<1e-9?'zero, the block stops for an instant':pct(s)+' of its top speed'}. Pull toward the centre: ${k===0?'none, so the acceleration is zero here':pct(Math.abs(k))+' of its biggest'}. The arrow points at ${Math.round(Math.acos(k)*180/PI)}°.`;}
+function springSystem(par){return(c,g,t,sx)=>{const y=300;wall(c,30,y,60);c.strokeStyle='#8d978f';c.lineWidth=1.5;spring(c,30,sx-24,y);block(c,sx,y,46,40,'#e6ebe2','m');c.fillStyle='#3a413b';c.fillRect(22,y+22,g.cx+g.R+60,2);
+  c.strokeStyle='#3a413b';c.setLineDash([2,3]);c.beginPath();c.moveTo(g.cx,y-34);c.lineTo(g.cx,y+30);c.stroke();c.setLineDash([]);};}
+labs.shm={host:'lab-shm',params:{A:1,w:PI,phi:0},
+ controls:[{key:'w',label:'ω',min:1,max:2*PI,step:0.01,fmt:v=>v.toFixed(2)+' rad/s'}],
+ hint:'Click a dot under the track (−A, −A/2, 0, A/2, A) to stop the block there and read its speed and pull. After a run, click any graph point. When the predictions are done, click a dot on the circle to choose where the arrow starts.',
+ overlay:(L,c,g)=>{posDots(L,g,1,shmRead);
+   if(!L.cur())[0,60,90,120,180,-60,-90,-120].forEach(d=>{const a=d*PI/180;L.addHot({kind:'dot',r:4,x:g.cx+g.R*Math.cos(a)-8,y:g.cy-g.R*Math.sin(a)-8,w:16,h:16,on:Math.abs(L.par.phi-a)<1e-6,click:L=>{L.par.phi=a;L.sel=null;L.changed();L.say(`<b>Start phase ${d}°.</b> At t = 0 the block is at x = ${(+Math.cos(a).toFixed(2))} A and ${Math.abs(Math.sin(a))<1e-9?'at rest':Math.sin(a)>0?'moving left':'moving right'}. Press Run.`);}});});},
+ model:p=>{const w=p.w,phi=p.phi,T=TAU/w;const xf=t=>Math.cos(w*t+phi);
+  return{T,tmax:2*T,speed:Math.min(1,1.6/ (TAU/w))*1+0.2,rows:xva(xf),xs:xf,sysY:278,
+   phasors:t=>[{from:'origin',r:1,ang:w*t+phi,color:COL.acc}],
+   drawSystem:springSystem(p),
+   note:t=>[`phase ωt+φ = ${(((w*t+phi)%TAU+TAU)%TAU*180/PI).toFixed(0)}°`]};},
+ predicts:[
+  {type:'sketch',row:1,q:'The block starts at the right extreme, at rest ($\\phi=0$). Sketch $v$ against $t$ for two periods.',
+   explain:'At an extreme the arrow is horizontal, so its tip moves straight up the circle: $v$ starts at zero and goes negative (leftward), a $-\\sin$ curve.'},
+  {type:'choice',setup:p=>{p.phi=PI/2;},q:'Now the block starts at the centre, moving left ($\\phi=\\pi/2$). How does $a$–$t$ begin?',
+   options:['Zero, then rising','Zero, then falling','At its maximum','At its minimum'],correct:0,
+   explain:'$a=-\\omega^2x$. The block moves left, so $x$ goes negative and $a$ goes positive from zero.'},
+  {type:'sketch',row:0,setup:p=>{p.phi=-PI/3;},q:'Phase $\\phi=-\\pi/3$. Sketch $x$ against $t$.',
+   explain:'At $t=0$, $x=A\\cos(-60^\\circ)=A/2$ and the arrow is below the axis turning up, so $x$ first rises to $A$ (after $T/6$) then falls.'}
+ ]};
+
+/* ---------- lab 2: energy ---------- */
+labs.energy={host:'lab-energy',params:{A:1,w:PI},legend:[['x','displacement x'],['v','kinetic energy K'],['e','potential energy U']],
+ controls:[{key:'A',label:'A',min:0.3,max:1,step:0.05,fmt:v=>v.toFixed(2)+' m'}],
+ hint:'Click a dot under the track to stop the block there and see how the energy is split between motion (KE) and spring (PE).',
+ overlay:(L,c,g)=>posDots(L,g,L.par.A,(k,name)=>`<b>At the ${name}.</b> KE is ${pct(1-k*k)} and PE is ${pct(k*k)} of the total. ${k===0?'All motion, no stretch.':Math.abs(k)===1?'All stretch, no motion.':'Halfway out, yet the spring already holds a quarter of the energy.'} The total never changes.`),
+ model:p=>{const w=p.w,A=p.A,T=TAU/w,xf=t=>A*Math.cos(w*t);const K=t=>0.5*w*w*A*A*Math.sin(w*t)**2,U=t=>0.5*w*w*(A*Math.cos(w*t))**2;
+  return{T,tmax:2*T,speed:0.7,xs:t=>xf(t),sysY:278,
+   rows:[{name:'x',fs:[xf],cols:['x'],scale:1},{name:'K, U',fs:[K,U],cols:['v','e'],positive:true,scale:0.5*w*w},{name:'E',fs:[t=>K(t)+U(t)],cols:['a'],positive:true,scale:0.5*w*w}],
+   phasors:t=>[{from:'origin',r:A,ang:w*t,color:COL.acc}],
+   drawSystem:(c,g,t,sx)=>{springSystem(p)(c,g,t,sx);const E=0.5*w*w*A*A,k=K(t),u=U(t),bx=g.cx+g.R+70,by=360;const s=70/(0.5*w*w);
+     c.fillStyle=COL.v;c.fillRect(bx,by-k*s,14,k*s);c.fillStyle=COL.e;c.fillRect(bx+18,by-u*s,14,u*s);c.fillStyle=COL.soft;c.font='11px JetBrains Mono';c.fillText('K',bx+3,by+12);c.fillText('U',bx+21,by+12);},
+   note:t=>[`K/E = ${(Math.sin(w*t)**2).toFixed(2)}`]};},
+ predicts:[
+  {type:'choice',q:'In one period, how many times does the kinetic energy reach its maximum?',options:['Once','Twice','Four times'],correct:1,
+   explain:'$K\\propto\\sin^2(\\omega t)$ peaks every half period: once at each pass through the mean position.'},
+  {type:'choice',q:'Halve the amplitude. The total energy becomes',setup:p=>{p.A=0.5;},options:['Half','A quarter','Unchanged'],correct:1,
+   explain:'$E=\\tfrac12kA^2$. Halving $A$ quarters $E$; watch the bottom graph drop to a quarter of its full scale.'}
+ ]};
+
+/* ---------- lab 3: springs ---------- */
+labs.springs={host:'lab-springs',params:{mode:'single'},legend:[['x','x (this setup)'],['grey','single spring, for comparison'],['v','velocity v']],
+ controls:[],
+ hint:'Drag a tile up onto the track (or tap it) to snap in that spring setup, then press Run.',
+ overlay:(L,c,g)=>{const W={single:'<b>One spring k.</b> The reference: period 2.00 s.',series:'<b>Two springs end to end.</b> The same pull runs through both and both stretch, so together they are softer (k/2). Softer means slower: period × 1.41.',parallel:'<b>Two springs side by side.</b> They share the load, so together they are stiffer (2k). Stiffer means faster: period ÷ 1.41.',two:'<b>Two blocks, no wall.</b> The middle of the spring (CM) stays still, and each block rides on half a spring, which is twice as stiff. Period ÷ 1.41.'};
+  const set=(L,m)=>{L.par.mode=m;L.changed();L.say(W[m]);};
+  [['single','one spring'],['series','series'],['parallel','parallel'],['two','two blocks']].forEach(([m,lab],i)=>L.addHot({kind:'tile',x:14+i*76,y:356,w:70,h:28,label:lab,on:L.par.mode===m,
+    drag:{move:(L,px,py)=>{if(Math.hypot(px-L.dragFrom.x,py-L.dragFrom.y)>5){L.ghost={x:px,y:py,lab};L.draw();}},up:(L,px,py,tap)=>{L.ghost=null;if(tap||(py>240&&py<350&&px<g.gx0))set(L,m);}}}));
+  if(L.ghost){c.save();c.setLineDash([5,4]);c.strokeStyle=COL.acc;c.strokeRect(14,250,300,90);c.setLineDash([]);c.fillStyle=COL.acc;c.font='12px Atkinson Hyperlegible, sans-serif';c.fillText('drop on the track',110,264);
+    c.globalAlpha=0.8;c.fillStyle='#2a3312';c.fillRect(L.ghost.x-35,L.ghost.y-14,70,28);c.strokeRect(L.ghost.x-35,L.ghost.y-14,70,28);c.fillStyle=COL.acc;c.fillText(L.ghost.lab,L.ghost.x-c.measureText(L.ghost.lab).width/2,L.ghost.y+4);c.restore();}},
+ model:p=>{const keq={single:1,series:0.5,parallel:2,two:2}[p.mode];const w=PI*Math.sqrt(keq),T=TAU/w,T0=2;const xf=t=>Math.cos(w*t);
+  const rows=xva(xf);rows[0].ghost=t=>Math.cos(PI*t);rows[0].scale=1;rows[1].scale=PI*Math.SQRT2;rows[2].scale=2*PI*PI;
+  return{T,tmax:2*T0*Math.SQRT2,speed:1,rows,xs:p.mode==='two'?t=>xf(t)*0.5:xf,sysY:278,
+   phasors:t=>[{from:'origin',r:1,ang:PI*t,color:COL.grey,w:1.5,ghost:true},{from:'origin',r:p.mode==='two'?0.5:1,ang:w*t,color:COL.acc}],
+   drawSystem:(c,g,t,sx)=>{const y=300;c.strokeStyle='#8d978f';c.lineWidth=1.5;c.fillStyle='#3a413b';c.fillRect(22,y+22,g.cx+g.R+60,2);
+     if(p.mode==='single'){wall(c,30,y,60);spring(c,30,sx-24,y);block(c,sx,y,46,40,'#e6ebe2','m');}
+     if(p.mode==='series'){wall(c,30,y,60);const j=30+(sx-24-30)/2;spring(c,30,j,y,5);c.fillStyle='#8d978f';c.fillRect(j-2,y-4,4,8);spring(c,j,sx-24,y,5);block(c,sx,y,46,40,'#e6ebe2','m');}
+     if(p.mode==='parallel'){wall(c,30,y,70);spring(c,30,sx-24,y-11,10,5);spring(c,30,sx-24,y+11,10,5);block(c,sx,y,46,40,'#e6ebe2','m');}
+     if(p.mode==='two'){const s=(sx-g.cx);const l=g.cx-60-s,r=g.cx+60+s;c.strokeStyle='#8d978f';spring(c,l+20,r-20,y);block(c,l,y,40,40,'#e6ebe2','m');block(c,r,y,40,40,'#e6ebe2','m');
+       c.fillStyle=COL.acc;c.fillRect(g.cx-1,y-30,2,8);c.font='11px JetBrains Mono';c.fillText('CM',g.cx-8,y-34);} },
+   note:t=>[`T = ${T.toFixed(2)} s   (single spring: 2.00 s)`]};},
+ predicts:[
+  {type:'choice',setup:p=>{p.mode='series';},q:'Swap the single spring $k$ for two identical springs $k$ in series. The period becomes',options:['$T_0\\sqrt2$','$T_0/\\sqrt2$','$2T_0$','$T_0$'],correct:0,
+   explain:'$k_s=k/2$, and $T\\propto1/\\sqrt k$, so $T=\\sqrt2\\,T_0$. The grey dashed curve is the single spring.'},
+  {type:'choice',setup:p=>{p.mode='parallel';},q:'Now put the two springs in parallel. The period becomes',options:['$T_0\\sqrt2$','$T_0/\\sqrt2$','$T_0/2$','$T_0$'],correct:1,
+   explain:'$k_p=2k$, so $T=T_0/\\sqrt2$.'},
+  {type:'choice',setup:p=>{p.mode='two';},q:'Remove the wall: two blocks of mass $m$ joined by one spring $k$. The period is',options:['$T_0$','$T_0\\sqrt2$','$T_0/\\sqrt2$','$2T_0$'],correct:2,
+   explain:'$\\mu=m/2$, so $T=2\\pi\\sqrt{\\mu/k}=T_0/\\sqrt2$. Each block moves half the extension about the fixed CM.'}
+ ]};
+
+/* ---------- lab 4: pendulum ---------- */
+labs.pend={host:'lab-pend',params:{Lm:1,a:0,th0:10},
+ controls:[{key:'Lm',label:'L',min:0.25,max:2,step:0.05,fmt:v=>v.toFixed(2)+' m'}],
+ hint:'Tap a tile under the lift to make it rest, speed up upward, speed up downward or fall freely. Drag the bob sideways: it snaps to 5°, 10°, 15°, 30° or 60°.',
+ overlay:(L,c,G,t,M)=>{const W={0:'<b>Lift at rest.</b> The bob feels plain g.','4.9':'<b>Lift speeding up upward at g/2.</b> You would feel heavier: g_eff = 1.5 g, so the bob swings faster.','-4.9':'<b>Lift speeding up downward at g/2.</b> You would feel lighter: g_eff = 0.5 g, so the bob swings slower.','-9.8':'<b>Free fall.</b> Everything falls together: g_eff = 0, so nothing pulls the bob back and it stays tilted.'};
+  tiles(L,[[0,'at rest'],[4.9,'up g/2'],[-4.9,'down g/2'],[-9.8,'free fall']],366,62,v=>Math.abs(L.par.a-v)<1e-9,(L,v)=>{L.par.a=v;L.changed();L.say(W[v]);});
+  const px=G.cx,py=226,len=110,th=L.par.th0*PI/180*M.xs(t),bx=px+len*Math.sin(th),by=py+len*Math.cos(th);
+  L.hot.push({x:bx-16,y:by-16,w:32,h:32,drag:{move:(L,qx,qy)=>{const a=Math.abs(Math.atan2(qx-px,qy-py))*180/PI;const sn=[5,10,15,30,60].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b);if(sn!==L.par.th0){L.par.th0=sn;L.changed();}
+      const r=sn*PI/180,e=(r*r/16+11*r**4/3072)*100;L.say(`<b>Released at ${sn}°.</b> `+(sn<=15?`Small angle: the formula $T=2\\pi\\sqrt{L/g}$ is right to within ${e.toFixed(1)}%.`:`Large angle: the true period is about ${e.toFixed(1)}% longer than $2\\pi\\sqrt{L/g}$, so the simple formula starts to fail.`));},up:()=>{}}});},
+ model:p=>{const g=9.8+p.a,w=g>1e-6?Math.sqrt(g/p.Lm):0,T=w?TAU/w:Infinity,T0=TAU*Math.sqrt(1/9.8);const xf=t=>Math.cos(w*t);
+  const rows=xva(xf);rows[0].ghost=t=>Math.cos(TAU/T0*t);rows[0].scale=1;rows[1].scale=Math.sqrt(2*9.8/0.25);rows[2].scale=2*9.8/0.25;
+  return{T,tmax:2*T0*1.5,speed:1,rows,xs:xf,sysY:232,
+   phasors:t=>[{from:'origin',r:1,ang:w*t,color:COL.acc}],
+   drawSystem:(c,G,t,sx)=>{const px=G.cx,py=226,len=110;const th=p.th0*PI/180*(sx-px)/G.R;const bx=px+len*Math.sin(th),by=py+len*Math.cos(th);
+     c.strokeStyle='#3a413b';c.lineWidth=1.5;c.strokeRect(px-130,py-10,260,len+34);
+     c.fillStyle='#8d978f';c.fillRect(px-20,py-3,40,3);c.strokeStyle='#e6ebe2';c.lineWidth=1.5;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();
+     c.fillStyle='#e6ebe2';c.beginPath();c.arc(bx,by,11,0,TAU);c.fill();
+     c.fillStyle=COL.soft;c.font='12px JetBrains Mono';c.fillText('lift',px-124,py+6);c.fillText(`g_eff=${g.toFixed(1)}`,px+40,py+16);},
+   note:t=>[w?`T = ${T.toFixed(2)} s   (at rest, L = 1 m: ${T0.toFixed(2)} s)`:'free fall: no restoring torque']};},
+ predicts:[
+  {type:'choice',setup:p=>{p.Lm=1;p.a=4.9;},q:'The lift accelerates upward at $g/2$. Compared with the lift at rest (grey dashed), the period is',options:['Longer, about $1.22\\,T_0$','Shorter, about $0.82\\,T_0$','Unchanged'],correct:1,
+   explain:'$g_{eff}=1.5g$, so $T=T_0/\\sqrt{1.5}\\approx0.82\\,T_0$.'},
+  {type:'choice',setup:p=>{p.Lm=1;p.a=-9.8;},q:'The cable snaps and the lift falls freely. Released from a tilt, the bob',options:['Swings faster','Swings slower','Stays tilted, no swing'],correct:2,
+   explain:'$g_{eff}=0$: no restoring torque in the lift frame, so $\\omega=0$ and $x$ stays where it was released.'},
+  {type:'choice',setup:p=>{p.Lm=0.25;p.a=0;},q:'At rest, cut the length to a quarter. The period becomes',options:['$T_0/4$','$T_0/2$','$2T_0$'],correct:1,
+   explain:'$T\\propto\\sqrt L$.'}
+ ]};
+
+/* ---------- lab 5: combine ---------- */
+labs.combine={host:'lab-combine',params:{A2:1,d:PI/2},legend:[['x','x₁ = A₁cos ωt'],['v','x₂ = A₂cos(ωt+δ)'],['a','x₁ + x₂']],
+ controls:[],
+ hint:'Drag the tip of the violet arrow (x₂) around the tip of the green one. It snaps to δ = 0°, 60°, 90°, 120° or 180°, and to A₂ = A₁ or A₁/2.',
+ overlay:(L,c,g,t)=>{const w=PI,s=0.5,p=L.par;const ax=g.cx+s*g.R*Math.cos(w*t),ay=g.cy-s*g.R*Math.sin(w*t);const bx=ax+s*p.A2*g.R*Math.cos(w*t+p.d),by=ay-s*p.A2*g.R*Math.sin(w*t+p.d);
+  L.addHot({kind:'dot',r:7,x:bx-14,y:by-14,w:28,h:28,on:true,drag:{move:(L,qx,qy)=>{let a=Math.atan2(-(qy-ay),qx-ax)-w*L.t;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));
+      const d=[0,60,90,120,180].reduce((b,v)=>Math.abs(v*PI/180-a)<Math.abs(b*PI/180-a)?v:b);const A2=Math.hypot(qx-ax,qy-ay)/(s*g.R)<0.75?0.5:1;
+      if(d*PI/180!==p.d||A2!==p.A2){const tk=L.t;p.d=d*PI/180;p.A2=A2;L.changed();L.t=tk;L.draw();}
+      const Ar=Math.sqrt(1+A2*A2+2*A2*Math.cos(p.d));
+      L.say(`<b>δ = ${d}°, A₂ = ${A2===1?'A₁':'A₁/2'}.</b> `+(d===0?'Both arrows point the same way, so they simply add.':d===180?'The arrows point opposite ways and cancel'+(A2===1?' completely: the block does not move.':' partly.'):d===90?'The arrows are at right angles, like two sides of a square corner.':'The arrows form a triangle with their sum.')+` Combined swing: ${Ar.toFixed(2)} A₁.`);},up:()=>{}}});},
+ model:p=>{const w=PI,T=2,s=0.5;const x1=t=>s*Math.cos(w*t),x2=t=>s*p.A2*Math.cos(w*t+p.d),X=t=>x1(t)+x2(t);
+  const Ares=Math.sqrt(1+p.A2*p.A2+2*p.A2*Math.cos(p.d));
+  return{T,tmax:4,speed:0.8,xs:X,sysY:278,
+   rows:[{name:'x₁',fs:[x1],cols:['x'],scale:1},{name:'x₂',fs:[x2],cols:['v'],scale:1},{name:'x',fs:[X],cols:['a'],scale:1}],
+   phasors:t=>{const r=[{from:'origin',r:s,ang:w*t,color:COL.x},{from:'tip',r:s*p.A2,ang:w*t+p.d,color:COL.v}];return r;},
+   tip:t=>({x:150+84*X(t),y:118-84*(s*Math.sin(w*t)+s*p.A2*Math.sin(w*t+p.d))}),
+   drawSystem:(c,g,t,sx)=>{const ex=g.cx+g.R*X(t),ey=g.cy-g.R*(s*Math.sin(w*t)+s*p.A2*Math.sin(w*t+p.d));c.strokeStyle=COL.a;c.lineWidth=2;c.setLineDash([6,3]);c.beginPath();c.moveTo(g.cx,g.cy);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+     springSystem(p)(c,g,t,sx);},
+   note:t=>[`resultant amplitude = ${Ares.toFixed(2)} A₁`]};},
+ predicts:[
+  {type:'choice',setup:p=>{p.A2=1;p.d=PI/2;},q:'Equal amplitudes, $\\delta=90^\\circ$. The resultant amplitude is',options:['$A$','$\\sqrt2A$','$2A$'],correct:1,
+   explain:'Perpendicular arrows: $\\sqrt{A^2+A^2}=\\sqrt2A$. Watch the dashed red arrow, fixed in length.'},
+  {type:'choice',setup:p=>{p.A2=1;p.d=PI;},q:'Equal amplitudes, $\\delta=180^\\circ$. The block',options:['Oscillates with amplitude $2A$','Stays at the mean position','Oscillates at double frequency'],correct:1,
+   explain:'The second arrow points straight back along the first; the sum is zero at every instant.'},
+  {type:'choice',setup:p=>{p.A2=1;p.d=2*PI/3;},q:'Equal amplitudes, $\\delta=120^\\circ$. The resultant amplitude is',options:['$A/2$','$A$','$\\sqrt3A$'],correct:1,
+   explain:'$A^2+A^2+2A^2\\cos120^\\circ=A^2$. The two arrows and their sum form an equilateral triangle.'}
+ ]};
+
+/* ---------- lab 6: damped ---------- */
+labs.damped={host:'lab-damped',params:{g:0.15},legend:[['x','displacement x'],['grey','envelope A₀e^(−γt)'],['a','acceleration a']],
+ controls:[{key:'g',label:'γ',min:0,max:0.6,step:0.01,fmt:v=>v.toFixed(2)+' /s'}],
+ hint:'Tap a medium under the track to set the drag, then Run. After the run, click any graph point to see how much swing and energy are left at that moment.',
+ atTime:(L,t)=>`The arrow has shrunk to ${pct(Math.exp(-L.par.g*t))} of its starting length, so ${pct(Math.exp(-2*L.par.g*t))} of the energy is left.`,
+ overlay:(L,c,g)=>tiles(L,[[0,'no drag'],[0.15,'air'],[0.35,'water'],[0.6,'thick oil']],356,70,v=>Math.abs(L.par.g-v)<1e-9,(L,v)=>{L.par.g=v;L.controls.g.set(v);L.changed();
+   L.say(v===0?'<b>No drag.</b> The arrow keeps its length forever.':`<b>${{0.15:'Air',0.35:'Water',0.6:'Thick oil'}[v]}.</b> The amplitude halves every ${(Math.LN2/v).toFixed(1)} s.`);}),
+ model:p=>{const w0=PI,wd=Math.sqrt(Math.max(1e-6,w0*w0-p.g*p.g)),T=TAU/wd;const xf=t=>Math.exp(-p.g*t)*Math.cos(wd*t);
+  const rows=xva(xf);rows[0].ghost=t=>Math.exp(-p.g*t);rows[0].scale=1;rows[1].scale=PI;rows[2].scale=PI*PI;
+  return{T,tmax:8,speed:1.2,rows,xs:xf,sysY:278,
+   phasors:t=>[{from:'origin',r:Math.exp(-p.g*t),ang:wd*t,color:COL.acc}],
+   drawSystem:(c,g,t,sx)=>{c.strokeStyle='#3a4a1a';c.lineWidth=1;c.beginPath();for(let k=0;k<=200;k++){const tt=k/200*t;const r=g.R*Math.exp(-p.g*tt);const X=g.cx+r*Math.cos(wd*tt),Y=g.cy-r*Math.sin(wd*tt);k?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();springSystem(p)(c,g,t,sx);},
+   note:t=>[`amplitude now ${Math.exp(-p.g*t).toFixed(2)} A₀,  energy ${Math.exp(-2*p.g*t).toFixed(2)} E₀`]};},
+ predicts:[
+  {type:'choice',setup:p=>{p.g=0.15;},q:'Light damping. As the amplitude shrinks, the time between successive right-hand extremes',options:['Gets shorter','Stays the same','Gets longer'],correct:1,
+   explain:'The phasor shrinks but keeps turning at the same $\\omega\'$; the period ticks on the time axis stay evenly spaced.'},
+  {type:'choice',setup:p=>{p.g=0.3466;},q:'Here $\\gamma$ is set so the amplitude halves every 2 s. After 6 s the energy is',options:['$E_0/8$','$E_0/64$','$E_0/16$'],correct:1,
+   explain:'Amplitude $(1/2)^3=1/8$, energy $(1/8)^2=1/64$. Scrub to $t=6$ s and read the note under the circle.'}
+ ]};
+
+/* ---------- resonance canvas ---------- */
+function ResLab(host){
+  const R=this;R.g=0.3;R.wd=2;R.predicted=false;R.done=false;R.pick=null;
+  host.innerHTML='<canvas class="res"></canvas>';
+  const cv=$('canvas',host);R.cv=cv;
+  const ro=el('div',{class:'readout'});ro.textContent='Pick where the peak will be, then Run. After that, click on the graph to choose the driving frequency and watch the block below respond.';host.appendChild(ro);R.ro=ro;
+  const bar=el('div',{class:'labbar'});host.appendChild(bar);
+  bar.innerHTML='<button class="b">Run</button><label>γ <input type="range" min="0.05" max="1" step="0.01" value="0.3"><span class="val">0.30</span></label><label>ω<sub>d</sub> <input type="range" min="0.2" max="6" step="0.01" value="2"><span class="val">2.00</span></label>';
+  const [gr,wr]=bar.querySelectorAll('input'),[gv,wv]=bar.querySelectorAll('.val');R.runB=$('button',bar);R.runB.disabled=true;R.wr=wr;R.wv=wv;
+  gr.oninput=()=>{R.g=+gr.value;gv.textContent=R.g.toFixed(2);R.say();R.draw();};
+  wr.oninput=()=>{R.setW(+wr.value);};
+  cv.addEventListener('pointerdown',e=>{if(!R.done)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;const w=(x-50)/(r.width-70)*6.2;if(w>=0.2&&w<=6)R.setW(Math.round(w*100)/100);});
+  const pr=el('div',{class:'predict'});host.appendChild(pr);R.pr=pr;
+  const q={q:'Natural frequency $\\omega_0=\\pi$ rad/s, light damping. Where is the steady-state amplitude largest?',options:['At $\\omega_d\\to0$','Close to $\\omega_d=\\omega_0$','At $\\omega_d=2\\omega_0$','It keeps rising with $\\omega_d$'],correct:1,
+    explain:'The term $(\\omega_0^2-\\omega_d^2)^2$ vanishes at $\\omega_0$, leaving only the small damping term. Now lower $\\gamma$ and watch the peak climb and narrow.'};
+  R.q=q;
+  const render=()=>{let h=`<div class="step">Prediction 1 of 1</div><p class="q">${q.q}</p><div class="opts">`+q.options.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')+'</div><div class="verdict"></div>';pr.innerHTML=h;
+    pr.querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(R.done){if(i===q.correct)b.classList.add('good');else if(i===R.pick)b.classList.add('bad');}else if(i===R.pick)b.classList.add('pick');
+      b.onclick=()=>{if(R.done)return;R.pick=i;R.runB.disabled=false;render();};});
+    if(R.done)$('.verdict',pr).innerHTML=`<p style="margin:0"><b>${R.pick===q.correct?'Your prediction matches the run.':'The run disagrees with your prediction.'}</b> ${q.explain}</p>`;
+    if(window.renderMathInElement)renderMathInElement(pr,KOPTS);};
+  R.render=render;render();
+  R.runB.onclick=()=>{R.done=true;R.anim=0;const st=performance.now();const f=n=>{R.anim=Math.min(1,(n-st)/1500);if(R.anim<1)requestAnimationFrame(f);};requestAnimationFrame(f);render();R.say();};
+  const tick=()=>{if(cv.offsetParent)R.draw();requestAnimationFrame(tick);};requestAnimationFrame(tick);
+}
+ResLab.prototype.A=function(w){const w0=PI;return 1/Math.sqrt((w0*w0-w*w)**2+(2*this.g*w)**2);};
+ResLab.prototype.setW=function(w){this.wd=w;this.wr.value=w;this.wv.textContent=w.toFixed(2);this.say();this.draw();};
+ResLab.prototype.say=function(){if(!this.done)return;const f=this.A(this.wd)/this.A(PI),r=this.wd/PI;
+  this.ro.innerHTML=`<b>Driving at ${r.toFixed(2)} × the natural frequency.</b> The block swings ${pct(f)} as wide as it does at the peak. `+(Math.abs(r-1)<0.08?'The pushes land in step with the motion, so every push adds energy.':r<1?'The pushes are too slow: the block just follows the driver gently.':'The pushes are too fast: the block cannot keep up and barely moves.');};
+ResLab.prototype.draw=function(){
+  const R=this,cv=R.cv,r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,W=r.width||700,H=290;if(cv.width!==Math.round(W*d)||cv.height!==H*d){cv.width=W*d;cv.height=H*d;}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+  const x0=50,x1=W-20,y0=200,y1=20,wmax=6.2;const X=w=>x0+w/wmax*(x1-x0);const top=Math.max(R.A(PI),1);const Y=a=>y0-Math.min(1.05,a/top)*(y0-y1);
+  c.font='12px JetBrains Mono, monospace';c.strokeStyle='#3a413b';c.lineWidth=1;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,y0);c.lineTo(x1,y0);c.stroke();
+  c.fillStyle=COL.soft;c.fillText('A',x0-20,y1+10);c.fillText('ω_d',x1-26,y0+16);c.fillText('ω₀',X(PI)-6,y0+16);c.fillRect(X(PI),y0,1,5);
+  /* driven oscillator strip */
+  const tau=performance.now()/1000,yy=252,base=x0+150,amp=Math.min(150,(x1-x0)/3);
+  const f=R.done?R.A(R.wd)/top:0,lag=Math.atan2(2*R.g*R.wd,PI*PI-R.wd*R.wd);const dr=R.done?8*Math.cos(R.wd*tau):0,bxp=base+amp*Math.min(1.05,f)*Math.cos(R.wd*tau-lag);
+  c.fillStyle='#3a413b';c.fillRect(x0-8+dr,yy-22,8,44);c.fillStyle=COL.soft;c.fillText('driver',x0-30,yy+36);
+  c.strokeStyle='#8d978f';c.lineWidth=1.5;spring(c,x0+dr,bxp-20,yy);block(c,bxp,yy,40,36,'#e6ebe2','m');
+  c.fillStyle='#3a413b';c.fillRect(x0,yy+20,base+amp+40-x0,2);
+  if(R.done){c.strokeStyle=COL.acc;c.lineWidth=2.2;c.beginPath();const end=wmax*(R.anim==null?1:R.anim);for(let k=0;k<=400;k++){const w=k/400*wmax;if(w>end)break;const y=Y(R.A(w));k?c.lineTo(X(w),y):c.moveTo(X(w),y);}c.stroke();
+    c.strokeStyle='rgba(255,93,115,.45)';c.setLineDash([3,3]);c.beginPath();c.moveTo(X(R.wd),y1);c.lineTo(X(R.wd),y0);c.stroke();c.setLineDash([]);
+    c.fillStyle=COL.a;c.beginPath();c.arc(X(R.wd),Y(R.A(R.wd)),5,0,TAU);c.fill();c.fillStyle=COL.ink;c.fillText(`A(${R.wd.toFixed(2)}) = ${R.A(R.wd).toFixed(3)} (F₀/m)`,x0+12,y1+12);c.fillStyle=COL.soft;c.fillText('click the graph to set ω_d',x1-200,y1+12);}
+  else{c.fillStyle=COL.soft;c.fillText('Pick where the peak will be, then Run.',x0+12,y1+14);}
+};
+
+/* ---------------- step-by-step tutorials ---------------- */
+const SV='http://www.w3.org/2000/svg';
+const T_ACC='#d4ff3a',T_INK='#eef2ea',T_SOFT='#8d978f',T_RED='#ff5d73',T_GRN='#3ee08f',T_AMB='#ffb547',T_NAVY='#c9d0c8';
+function zig(x1,x2,y,n=12,a=9){let d=`M${x1} ${y} L${x1+8} ${y}`;const s=(x2-x1-16)/n;for(let i=0;i<n;i++)d+=` L${(x1+8+s*(i+.5)).toFixed(1)} ${y+(i%2?a:-a)}`;return d+` L${x2-8} ${y} L${x2} ${y}`;}
+function zp(x1,x2,y,c=T_NAVY,n,a){return `<path d="${zig(x1,x2,y,n,a)}" fill="none" stroke="${c}" stroke-width="2"/>`;}
+function arw(x1,y1,x2,y2,c,lab='',lx,ly,anc='middle'){const a=Math.atan2(y2-y1,x2-x1),h=10;
+  const p=`${x2},${y2} ${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} ${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}`;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2-6*Math.cos(a)}" y2="${y2-6*Math.sin(a)}" stroke="${c}" stroke-width="3"/><polygon points="${p}" fill="${c}"/>`+(lab?`<text x="${lx}" y="${ly}" fill="${c}" text-anchor="${anc}" font-size="15">${lab}</text>`:'');}
+function tx(x,y,s,c=T_INK,anc='middle',fs=15,w=''){return `<text x="${x}" y="${y}" fill="${c}" text-anchor="${anc}" font-size="${fs}" ${w?'font-weight="700"':''}>${s}</text>`;}
+function wall(x,y1,y2,side=-1){let s=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${T_NAVY}" stroke-width="3"/>`;for(let y=y1;y<y2;y+=12)s+=`<line x1="${x}" y1="${y}" x2="${x+side*10}" y2="${y+10}" stroke="${T_SOFT}" stroke-width="1.2"/>`;return s;}
+function box(x,y,w,h,lab,fill='#2a3312'){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${T_ACC}" stroke-width="2"/>`+tx(x+w/2,y+h/2+5,lab,T_ACC,'middle',15,1);}
+function result(s){return `<rect x="150" y="8" width="340" height="38" rx="5" fill="#141715" stroke="${T_ACC}" stroke-width="2"/>`+tx(320,33,s,T_ACC,'middle',17,1);}
+function G(s,body,o={}){return `<g class="tp" data-s="${s}"${o.e!=null?` data-e="${o.e}"`:''}${o.tf?` data-tf="${o.tf}"`:''}${o.org?` style="transform-origin:${o.org}"`:''}>${body}</g>`;}
+
+const TUTS={};
+TUTS.circle={host:'tut-circle',title:'Time between two positions: the reference circle',
+  ask:'How long does the block take to go from $x=A/2$ to $x=-A/2$?',
+  steps:[
+   'The block must get from $x=A/2$ to $x=-A/2$. Its speed keeps changing, so distance divided by speed will not work.',
+   'Draw a circle of radius $A$ centred on the mean position. The block is the shadow of a point that goes round this circle at a steady rate.',
+   'Lift $x=A/2$ straight up onto the circle. Since $\\cos 60^\\circ=\\tfrac12$, the radius to that point makes $60^\\circ$ with the line.',
+   'Do the same for $x=-A/2$. Since $\\cos120^\\circ=-\\tfrac12$, that point is at $120^\\circ$.',
+   'Going from one to the other, the point on the circle runs along this arc. It turns through $120^\\circ-60^\\circ=60^\\circ$.',
+   'A full turn of $360^\\circ$ takes one period $T$. So $60^\\circ$ takes $\\tfrac{60}{360}T$, which is $t=T/6$.'],
+  value:()=>(Math.acos(-0.5)-Math.acos(0.5))/TAU, expect:1/6,
+  svg(){const cx=320,cy=160,R=105,ly=292,X=v=>cx+R*v,P=d=>[cx+R*Math.cos(d*PI/180),cy-R*Math.sin(d*PI/180)];const [px,py]=P(60),[qx,qy]=P(120);
+    return G(0,`<line x1="160" y1="${ly}" x2="480" y2="${ly}" stroke="${T_INK}" stroke-width="2"/>`+[[-1,'−A'],[0,'0'],[1,'A']].map(([v,l])=>`<line x1="${X(v)}" y1="${ly-6}" x2="${X(v)}" y2="${ly+6}" stroke="${T_INK}"/>`+tx(X(v),ly+24,l,T_SOFT)).join('')
+       +`<circle cx="${X(.5)}" cy="${ly}" r="7" fill="${T_GRN}"/>`+tx(X(.5),ly-12,'start A/2',T_GRN,'start',14)+`<circle cx="${X(-.5)}" cy="${ly}" r="7" fill="${T_RED}"/>`+tx(X(-.5),ly-12,'end −A/2',T_RED,'end',14))
+     +G(1,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${T_ACC}" stroke-width="2"/><line x1="${cx-R-10}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="${T_SOFT}" stroke-dasharray="4 4"/><circle cx="${cx}" cy="${cy}" r="3" fill="${T_INK}"/>`)
+     +G(2,`<line x1="${px}" y1="${ly}" x2="${px}" y2="${py}" stroke="${T_GRN}" stroke-dasharray="5 4" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${T_GRN}" stroke-width="2.5"/><circle cx="${px}" cy="${py}" r="6" fill="${T_GRN}"/>`+tx(px+12,py-4,'60°',T_GRN,'start'))
+     +G(3,`<line x1="${qx}" y1="${ly}" x2="${qx}" y2="${qy}" stroke="${T_RED}" stroke-dasharray="5 4" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${qx}" y2="${qy}" stroke="${T_RED}" stroke-width="2.5"/><circle cx="${qx}" cy="${qy}" r="6" fill="${T_RED}"/>`+tx(qx-12,qy-4,'120°',T_RED,'end'))
+     +G(4,`<path d="M${px} ${py} A${R} ${R} 0 0 0 ${qx} ${qy}" fill="none" stroke="${T_ACC}" stroke-width="6" stroke-linecap="round"/><path d="M${cx+40*Math.cos(PI/3)} ${cy-40*Math.sin(PI/3)} A40 40 0 0 0 ${cx-40*Math.cos(PI/3)} ${cy-40*Math.sin(PI/3)}" fill="none" stroke="${T_ACC}" stroke-width="2"/>`+tx(cx,cy-48,'60°',T_ACC,'middle',15,1))
+     +G(5,result('t = (60/360) T = T/6'));},
+  tr:{q:'Now you try: from $x=A/\\sqrt2$ to $x=-A/2$, the short way. Click the time on the figure.',
+    opts:[['T/8',1/8],['5T/24',5/24],['T/4',1/4],['T/3',1/3]],ans:1,
+    calc:()=>(Math.acos(-0.5)-Math.acos(Math.SQRT1_2))/TAU,
+    why:'$x=A/\\sqrt2$ sits at $45^\\circ$ and $x=-A/2$ at $120^\\circ$. The arc is $75^\\circ$, and $\\tfrac{75}{360}T=\\tfrac{5T}{24}$.',
+    svg(){const cx=320,R=105,ly=70,X=v=>cx+R*v;return `<line x1="160" y1="${ly}" x2="480" y2="${ly}" stroke="${T_INK}" stroke-width="2"/>`+[[-1,'−A'],[0,'0'],[1,'A']].map(([v,l])=>`<line x1="${X(v)}" y1="${ly-6}" x2="${X(v)}" y2="${ly+6}" stroke="${T_INK}"/>`+tx(X(v),ly+24,l,T_SOFT)).join('')
+      +`<circle cx="${X(Math.SQRT1_2)}" cy="${ly}" r="7" fill="${T_GRN}"/>`+tx(X(Math.SQRT1_2),ly-12,'start A/√2',T_GRN,'start',14)+`<circle cx="${X(-.5)}" cy="${ly}" r="7" fill="${T_RED}"/>`+tx(X(-.5),ly-12,'end −A/2',T_RED,'end',14);}}};
+
+TUTS.keff={host:'tut-keff',title:'Effective spring constant: stretch it and count the forces',
+  ask:'A $2$ kg block sits between two springs, $k_1=200$ N/m and $k_2=300$ N/m, fixed to opposite walls. Which single spring could replace them?',
+  steps:[
+   'Here is the block at rest, with a spring on each side. Both springs are at their natural length.',
+   'Push the block a small distance $x$ to the right and hold it there.',
+   'The left spring is now stretched by $x$. It pulls the block back to the left with force $k_1x$.',
+   'The right spring is squashed by $x$. It pushes the block, also to the left, with force $k_2x$.',
+   'Both forces point the same way, back towards the middle, so they add: the total pull back is $(k_1+k_2)x$.',
+   'One spring giving the same pull for the same $x$ has $k_{\\text{eff}}=k_1+k_2=500$ N/m. So $T=2\\pi\\sqrt{m/k_{\\text{eff}}}=2\\pi\\sqrt{2/500}\\approx0.40$ s.'],
+  value:()=>200+300, expect:500,
+  svg(){const y=200,dx=50;return G(0,wall(60,140,250,-1)+wall(580,140,250,1)+`<line x1="60" y1="250" x2="580" y2="250" stroke="${T_SOFT}"/>`)
+    +G(0,zp(60,280,y)+zp(360,580,y),{e:1})+G(1,zp(60,280+dx,y,T_NAVY,14)+zp(360+dx,580,y,T_NAVY,10,11))
+    +G(0,box(280,160,80,90,'m'),{tf:'1|translate(50px,0)'})+G(0,tx(170,180,'k₁',T_SOFT)+tx(470,180,'k₂',T_SOFT))
+    +G(1,`<line x1="320" y1="100" x2="320" y2="262" stroke="${T_SOFT}" stroke-dasharray="4 4"/>`+arw(320,270,370,270,T_GRN,'x',345,292))
+    +G(2,arw(370,145,300,145,T_RED,'k₁x',292,150,'end'))
+    +G(3,arw(370,122,300,122,T_AMB,'k₂x',292,127,'end'))
+    +G(4,arw(370,95,230,95,T_ACC,'(k₁+k₂)x',222,100,'end'))
+    +G(5,result('k_eff = 200 + 300 = 500 N/m'));},
+  tr:{q:'Now you try: the same two springs joined end to end, one wall. Pull the block by $x$ and count. Click $k_{\\text{eff}}$ on the figure.',
+    opts:[['500',500],['250',250],['120',120],['100',100]],ans:2,calc:()=>1/(1/200+1/300),
+    why:'One tension $F$ runs through both springs. They stretch by $F/k_1$ and $F/k_2$, which add up to $x$. So $F/x=1/(1/200+1/300)=120$ N/m.',
+    svg(){return wall(60,30,120,-1)+zp(60,230,80)+zp(230,400,80,T_NAVY)+`<circle cx="230" cy="80" r="3" fill="${T_NAVY}"/>`+box(400,45,70,70,'m')+tx(145,52,'200 N/m',T_SOFT)+tx(315,52,'300 N/m',T_SOFT)+`<line x1="60" y1="118" x2="560" y2="118" stroke="${T_SOFT}"/>`;}}};
+
+TUTS.redm={host:'tut-redm',title:'Two blocks on one spring: nail down the centre of mass',
+  ask:'Balls of $1$ kg and $2$ kg are joined by a spring of $k=300$ N/m on a smooth floor. Pull them apart and let go. What is the period?',
+  steps:[
+   'No wall this time: both balls move. That looks harder than one block on a fixed spring.',
+   'Mark the centre of mass. It sits $2/3$ of the way from the $1$ kg ball, closer to the heavy one. No outside push acts sideways, so this point never moves.',
+   'A point that never moves might as well be a wall. Nail it down: now each ball has its own piece of spring tied to a fixed point.',
+   'A spring cut to $2/3$ of its length is $3/2$ times stiffer. So the $1$ kg ball sits on $450$ N/m, and $\\omega^2=450/1=450$ s$^{-2}$.',
+   'The other piece is $1/3$ of the spring, $3$ times stiffer: $900$ N/m. For the $2$ kg ball $\\omega^2=900/2=450$ s$^{-2}$. The same, as it must be.',
+   'In general $\\omega^2=k/\\mu$ with $\\mu=\\dfrac{m_1m_2}{m_1+m_2}=\\dfrac{2}{3}$ kg. So $T=2\\pi\\sqrt{\\mu/k}\\approx0.30$ s.'],
+  value:()=>1*2/(1+2), expect:2/3,
+  svg(){const a=150,b=490,c=a+(b-a)*2/3,y=200;return G(0,`<line x1="70" y1="${y+32}" x2="570" y2="${y+32}" stroke="${T_SOFT}"/>`+zp(a,b,y,T_NAVY,18))
+    +G(0,`<circle cx="${a}" cy="${y}" r="22" fill="#2a3312" stroke="${T_ACC}" stroke-width="2"/>`+tx(a,y+5,'1 kg',T_ACC,'middle',13,1)+`<circle cx="${b}" cy="${y}" r="30" fill="#2a3312" stroke="${T_ACC}" stroke-width="2"/>`+tx(b,y+5,'2 kg',T_ACC,'middle',13,1))
+    +G(1,`<circle cx="${c}" cy="${y}" r="6" fill="${T_RED}"/>`+tx(c,100,'centre of mass',T_RED))
+    +G(2,wall(c,110,260,1).replace(new RegExp(T_NAVY,'g'),T_RED))
+    +G(3,arw(a+40,262,a,262,T_GRN)+arw(c-40,262,c,262,T_GRN)+`<line x1="${a+40}" y1="262" x2="${c-40}" y2="262" stroke="${T_GRN}" stroke-width="3"/>`+tx((a+c)/2,290,'2L/3 → 450 N/m',T_GRN)+tx(a,155,'ω² = 450/1',T_GRN))
+    +G(4,arw(c+30,262,c+4,262,T_AMB)+arw(b-30,262,b,262,T_AMB)+`<line x1="${c+30}" y1="262" x2="${b-30}" y2="262" stroke="${T_AMB}" stroke-width="3"/>`+tx((b+c)/2+10,290,'L/3 → 900 N/m',T_AMB)+tx(b,155,'ω² = 900/2',T_AMB))
+    +G(5,result('μ = (1·2)/(1+2) = 2/3 kg'));},
+  tr:{q:'Now you try: two equal balls of $2$ kg each on the same spring. Where is the nail, and what is $\\mu$? Click it on the figure.',
+    opts:[['4 kg',4],['2 kg',2],['1 kg',1],['0.5 kg',.5]],ans:2,calc:()=>2*2/(2+2),
+    why:'The centre of mass is in the middle, so each ball sits on half the spring, $2k$. Then $\\omega^2=2k/2=k/1$, so $\\mu=1$ kg.',
+    svg(){return `<line x1="120" y1="112" x2="520" y2="112" stroke="${T_SOFT}"/>`+zp(170,470,80,T_NAVY,18)+[170,470].map(x=>`<circle cx="${x}" cy="80" r="28" fill="#2a3312" stroke="${T_ACC}" stroke-width="2"/>`+tx(x,85,'2 kg',T_ACC,'middle',13,1)).join('');}}};
+
+TUTS.geff={host:'tut-geff',title:'Effective g in an accelerating cart: add the pseudo-force',
+  ask:'A pendulum hangs in a cart that speeds up to the right at $a=7.5$ m/s$^2$ (take $g=10$ m/s$^2$). How does its period compare with the period on the ground?',
+  steps:[
+   'The cart speeds up to the right. Outside, the pendulum swings with period $T_0=2\\pi\\sqrt{L/g}$.',
+   'Sit inside the cart. To you, everything seems shoved backwards by a force $ma$. Draw it on the bob, pointing left.',
+   'Gravity $mg$ still pulls straight down.',
+   'These two act together like one new gravity. Its size is $g_{\\text{eff}}=\\sqrt{g^2+a^2}=\\sqrt{100+56.25}=12.5$ m/s$^2$.',
+   'The bob now rests along $g_{\\text{eff}}$, tilted back by $\\tan^{-1}(7.5/10)\\approx37^\\circ$, and swings about that line.',
+   'Only $g$ changes in the formula: $T=2\\pi\\sqrt{L/g_{\\text{eff}}}$, so $T/T_0=\\sqrt{10/12.5}\\approx0.894$.'],
+  value:()=>Math.sqrt(10/Math.hypot(10,7.5)), expect:Math.sqrt(0.8),
+  svg(){const px=320,py=128,L=110;return G(0,`<rect x="170" y="110" width="300" height="140" rx="4" fill="#1b1f1c" stroke="${T_NAVY}" stroke-width="2"/><circle cx="215" cy="262" r="14" fill="${T_NAVY}"/><circle cx="425" cy="262" r="14" fill="${T_NAVY}"/><line x1="290" y1="${py}" x2="350" y2="${py}" stroke="${T_NAVY}" stroke-width="3"/>`+arw(480,92,560,92,T_GRN,'a = 7.5 m/s²',520,80))
+    +G(0,`<line x1="${px}" y1="${py}" x2="${px}" y2="${py+L}" stroke="${T_INK}" stroke-width="2"/><circle cx="${px}" cy="${py+L}" r="11" fill="${T_ACC}"/>`,{e:4})
+    +G(1,arw(px,py+L,px-75,py+L,T_RED,'ma',px-82,py+L+5,'end'),{e:4})
+    +G(2,arw(px,py+L,px,335,T_AMB,'mg',px+10,py+L+90,'start'),{e:4})
+    +G(3,arw(px,py+L,px-75,335,T_ACC,'g_eff',px-50,py+L+100,'end'),{e:4})
+    +G(4,`<line x1="${px}" y1="${py}" x2="${px-0.6*L*1.5}" y2="${py+0.8*L*1.5}" stroke="${T_ACC}" stroke-dasharray="5 4"/><line x1="${px}" y1="${py}" x2="${px}" y2="${py+L+20}" stroke="${T_SOFT}" stroke-dasharray="3 4"/><line x1="${px}" y1="${py}" x2="${px-0.6*L}" y2="${py+0.8*L}" stroke="${T_INK}" stroke-width="2"/><circle cx="${px-0.6*L}" cy="${py+0.8*L}" r="11" fill="${T_ACC}"/>`+tx(px+8,py+60,'37°',T_ACC,'start',15,1))
+    +G(5,result('T/T₀ = √(10/12.5) ≈ 0.894'));},
+  tr:{q:'Now you try: a lift accelerating upward at $5$ m/s$^2$ ($g=10$). Click $T/T_0$ on the figure.',
+    opts:[['0.707',Math.SQRT1_2],['0.816',Math.sqrt(10/15)],['1',1],['1.22',Math.sqrt(1.5)]],ans:1,calc:()=>Math.sqrt(10/(10+5)),
+    why:'The pseudo-force $ma$ points down, the same way as $mg$, so $g_{\\text{eff}}=15$ m/s$^2$ and $T/T_0=\\sqrt{10/15}\\approx0.816$.',
+    svg(){return `<rect x="250" y="20" width="140" height="100" rx="3" fill="#1b1f1c" stroke="${T_NAVY}" stroke-width="2"/><line x1="320" y1="0" x2="320" y2="20" stroke="${T_NAVY}" stroke-width="2"/><line x1="320" y1="26" x2="320" y2="88" stroke="${T_INK}" stroke-width="2"/><circle cx="320" cy="94" r="8" fill="${T_ACC}"/>`+arw(420,110,420,30,T_GRN,'a = 5 m/s²',430,72,'start');}}};
+
+TUTS.phys={host:'tut-phys',title:'Physical pendulum: find the torque, then compare',
+  ask:'A uniform rod of length $L$ hangs from a pivot at one end. What simple pendulum swings in step with it?',
+  steps:[
+   'The rod hangs straight down from the pivot.',
+   'Turn it by a small angle $\\theta$.',
+   'All the weight $mg$ can be put at the centre, $L/2$ from the pivot. Its sideways distance from the pivot line is $\\tfrac L2\\theta$.',
+   'So gravity gives a turning effect back towards the middle: torque $=mg\\cdot\\tfrac L2\\theta$.',
+   'About its end the rod has $I=\\tfrac13mL^2$. Angular acceleration $=$ torque$/I=\\dfrac{3g}{2L}\\theta$, so $\\omega^2=\\dfrac{3g}{2L}$.',
+   'A simple pendulum has $\\omega^2=g/\\ell$. Matching gives $\\ell=\\tfrac23L$: the rod swings like a bob on a string $2L/3$ long, $T=2\\pi\\sqrt{2L/3g}$.'],
+  value:()=>{const I=1/3,d=1/2;return I/d;}, expect:2/3,
+  svg(){const px=380,py=80,L=220,th=20*PI/180,cx=px+L/2*Math.sin(th),cy=py+L/2*Math.cos(th);
+    return G(0,`<rect x="${px-40}" y="${py-14}" width="80" height="10" fill="${T_SOFT}"/><line x1="${px}" y1="${py}" x2="${px}" y2="${py+L+30}" stroke="${T_SOFT}" stroke-dasharray="4 4"/>`)
+    +G(0,`<rect x="${px-6}" y="${py}" width="12" height="${L}" rx="3" fill="#2a3312" stroke="${T_ACC}" stroke-width="2"/><circle cx="${px}" cy="${py}" r="5" fill="${T_NAVY}"/>`,{tf:'1|rotate(-20deg)',org:`${px}px ${py}px`})
+    +G(1,`<path d="M${px} ${py+70} A70 70 0 0 0 ${px+70*Math.sin(th)} ${py+70*Math.cos(th)}" fill="none" stroke="${T_INK}"/>`+tx(px+12,py+95,'θ',T_INK,'start',16,1))
+    +G(2,`<circle cx="${cx}" cy="${cy}" r="5" fill="${T_AMB}"/>`+arw(cx,cy,cx,cy+90,T_AMB,'mg',cx-8,cy+85,'end')+`<line x1="${px}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${T_GRN}" stroke-width="3"/>`+tx(px-8,cy+5,'(L/2)θ',T_GRN,'end'))
+    +G(3,`<path d="M${px+L*Math.sin(th)+18} ${py+L*Math.cos(th)-10} A110 110 0 0 1 ${px+40} ${py+L+20}" fill="none" stroke="${T_RED}" stroke-width="3"/>`+arw(px+60,py+L+17,px+40,py+L+20,T_RED)+tx(px+110,py+L+30,'torque mg(L/2)θ',T_RED,'start'))
+    +G(4,tx(30,150,'I = mL²/3',T_ACC,'start',16,1)+tx(30,178,'ω² = mg(L/2) ÷ (mL²/3)',T_ACC,'start')+tx(30,204,'   = 3g / 2L',T_ACC,'start'))
+    +G(5,`<rect x="${px-165}" y="${py-14}" width="50" height="10" fill="${T_SOFT}"/><line x1="${px-140}" y1="${py}" x2="${px-140}" y2="${py+L*2/3}" stroke="${T_INK}" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${px-140}" cy="${py+L*2/3}" r="10" fill="${T_GRN}"/>`+tx(px-150,py+L*2/3+30,'string 2L/3',T_GRN,'middle')+result('same swing as a string of length 2L/3'));},
+  tr:{q:'Now you try: a thin ring of radius $R$ hung on a nail at its rim ($I=2mR^2$ about the nail). Click the length of the matching simple pendulum.',
+    opts:[['R/2',.5],['R',1],['3R/2',1.5],['2R',2]],ans:3,calc:()=>2/1,
+    why:'The centre is $R$ below the nail, so torque $=mgR\\theta$ and $\\omega^2=mgR/2mR^2=g/2R$. That matches a string of length $2R$.',
+    svg(){return `<rect x="290" y="6" width="60" height="8" fill="${T_SOFT}"/><circle cx="320" cy="62" r="48" fill="none" stroke="${T_ACC}" stroke-width="4"/><circle cx="320" cy="14" r="4" fill="${T_NAVY}"/>`;}}};
+
+class Tut{
+  constructor(host,def){this.d=def;this.i=0;this.n=def.steps.length;this.picked=null;
+    host.innerHTML=`<p class="tq"></p><svg class="tfig" viewBox="0 0 640 340" role="img" aria-label="${def.title}">${def.svg()}</svg>
+      <div class="tbar"><button class="b alt" data-a="back">Back</button><button class="b" data-a="next">Next step</button><button class="b alt" data-a="again">Start again</button><span class="tcount"></span></div>
+      <p class="tsay"></p><div class="ttry" hidden><p class="tq2"></p><svg class="tfig2" viewBox="0 0 640 190" role="img" aria-label="Now you try">${def.tr.svg()}</svg><p class="twhy"></p></div>`;
+    this.h=host;this.svg=host.querySelector('.tfig');$('.tq',host).innerHTML=def.ask;$('.tq2',host).innerHTML=def.tr.q;
+    const s2=host.querySelector('.tfig2');def.tr.opts.forEach(([lab],k)=>{const x=110+k*140;const g=document.createElementNS(SV,'g');g.setAttribute('class','chip');g.dataset.k=k;
+      g.innerHTML=`<rect x="${x-50}" y="140" width="100" height="36" rx="5"/><text x="${x}" y="164" text-anchor="middle" font-size="16">${lab}</text>`;g.onclick=()=>this.pick(k);s2.appendChild(g);});
+    host.querySelectorAll('.tbar button').forEach(b=>b.onclick=()=>({back:()=>this.go(this.i-1),next:()=>this.go(this.i+1),again:()=>this.go(0)})[b.dataset.a]());
+    this.svg.onclick=()=>this.go(this.i+1);
+    if(window.renderMathInElement){renderMathInElement($('.tq',host),KOPTS);renderMathInElement($('.tq2',host),KOPTS);}
+    this.go(0);}
+  go(i){i=Math.max(0,Math.min(this.n-1,i));this.i=i;
+    this.svg.querySelectorAll('.tp').forEach(g=>{const s=+g.dataset.s,e=g.dataset.e!=null?+g.dataset.e:1e9;g.classList.toggle('on',i>=s&&i<e);
+      if(g.dataset.tf){const [k,tf]=g.dataset.tf.split('|');g.style.transform=i>=+k?tf:'none';}});
+    const say=$('.tsay',this.h);say.innerHTML=this.d.steps[i];if(window.renderMathInElement)renderMathInElement(say,KOPTS);
+    $('.tcount',this.h).textContent=`Step ${i+1} of ${this.n}`;
+    $('[data-a=back]',this.h).disabled=i===0;$('[data-a=next]',this.h).disabled=i===this.n-1;
+    $('.ttry',this.h).hidden=i<this.n-1;}
+  pick(k){this.picked=k;const ok=k===this.d.tr.ans;this.h.querySelectorAll('.chip').forEach(c=>{c.classList.remove('good','bad');if(+c.dataset.k===k)c.classList.add(ok?'good':'bad');});
+    const w=$('.twhy',this.h);w.innerHTML=(ok?'<b>Right.</b> ':'<b>Not quite.</b> ')+this.d.tr.why;if(window.renderMathInElement)renderMathInElement(w,KOPTS);}
+}
+const tuts={};
+function buildTuts(){for(const k in TUTS){const h=document.getElementById(TUTS[k].host);if(h&&!tuts[k])tuts[k]=new Tut(h,TUTS[k]);}}
+
+/* ---------------- navigation ---------------- */
+const TOPICS=[...document.querySelectorAll('section.topic')].map(s=>s.id);
+function renderNav(){
+  const ol=$('#navlist');ol.innerHTML='';
+  TOPICS.forEach(id=>{const s=document.getElementById(id);const ps=PROBS[id]||[];const n=ps.filter(p=>P.solved[p.id]).length;
+    const li=el('li');const b=el('button',{class:id===P.topic?'on':''},`<span>${s.dataset.title}</span>`+(ps.length?`<svg class="ring" viewBox="0 0 36 36"><circle class="bgc" cx="18" cy="18" r="14" fill="none" stroke-width="4"/><circle class="fg" cx="18" cy="18" r="14" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(87.96*n/ps.length).toFixed(1)} 88" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle">${Math.round(100*n/ps.length)}</text></svg><span class="tally${n===ps.length?' full':''}">${n}/${ps.length}</span>`:'<i class="dot"></i>'));
+    b.onclick=()=>show(id);li.appendChild(b);ol.appendChild(li);});
+}
+const built={};
+function show(id){
+  P.topic=id;save();
+  document.querySelectorAll('section.topic').forEach(s=>s.classList.toggle('on',s.id===id));
+  renderNav();window.scrollTo(0,0);
+  if(labs[id]&&!built[id]){built[id]=new Lab(document.getElementById(labs[id].host),labs[id]);}
+  if(id==='damped'&&!built.res){built.res=new ResLab(document.getElementById('lab-res'));}
+  if(built[id])built[id].size();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const i=TOPICS.indexOf(P.topic);const j=b.dataset.go==='next'?i+1:i-1;if(j>=0&&j<TOPICS.length)show(TOPICS[j]);});
+$('#resetProg').onclick=()=>{if(confirm('Clear all solved marks on this browser?')){P={solved:{},topic:P.topic};save();location.reload();}};
+
+/* ---------------- self test ---------------- */
+window.__selfTest=function(){
+  const out={pass:0,fail:0,failures:[]};
+  const t=(name,cond)=>{if(cond)out.pass++;else{out.fail++;out.failures.push(name);}};
+  for(const tid in PROBS)PROBS[tid].forEach(p=>{
+    if(p.type==='num'){
+      t(p.id+' exact',checkAnswer(p,String(p.ans)));
+      t(p.id+' rounded',checkAnswer(p,p.ans.toPrecision(4)));
+      t(p.id+' wrong',!checkAnswer(p,String(p.ans*1.1+0.5)));
+      t(p.id+' junk',!checkAnswer(p,'abc'));
+    }else{
+      t(p.id+' right',checkAnswer(p,p.ans.map(String)));
+      const n=p.opts.length;for(let m=0;m<(1<<n);m++){const s=[];for(let j=0;j<n;j++)if(m>>j&1)s.push(String(j));const isAns=s.length===p.ans.length&&s.every(x=>p.ans.includes(+x));if(!isAns)t(p.id+' subset '+s.join(','),!checkAnswer(p,s));}
+    }});
+  /* independent physics cross-checks of stored answers */
+  t('s1 physics',Math.abs((()=>{const w2=9,x=1/3;return Math.sqrt(64+w2*x*x);})()-PROBS.shm[0].ans)<1e-9);
+  t('k1 physics',Math.abs(TAU/Math.sqrt((200*300/500)/1.2)-PROBS.springs[0].ans)<1e-9);
+  t('k2 physics',Math.abs(((2-0.8)/Math.sqrt(120/1.2))*100-PROBS.springs[1].ans)<1e-9);
+  t('p4 physics',Math.abs(TAU*Math.sqrt(2*1.5/(3*PI*PI))-PROBS.pend[3].ans)<1e-9);
+  t('p5 physics',Math.abs(2/Math.sqrt(0.75)-PROBS.pend[4].ans)<1e-9);
+  t('c1 amplitude',Math.abs(Math.hypot(1+2*Math.cos(PI/4),0)-(1+Math.SQRT2))<1e-9);
+  /* prediction keys agree with the models */
+  t('lab springs series',Math.abs(TAU/(PI*Math.sqrt(0.5))/2-Math.SQRT2)<1e-9);
+  t('lab damped halving',Math.abs(Math.exp(-0.3466*2)-0.5)<1e-3);
+  t('lab combine 120',Math.abs(Math.sqrt(2+2*Math.cos(2*PI/3))-1)<1e-9);
+  /* new interactions */
+  try{const L=built.shm||new Lab(document.createElement('div'),labs.shm);t('shm hot dots',(L.draw(),L.hot.filter(h=>h.kind==='dot').length>=5));
+    const k=L.hot.find(h=>h.label==='A/2');k.click(L);t('shm freeze A/2',Math.abs(Math.cos(L.par.w*L.t+L.par.phi)-0.5)<1e-6);}catch(e){t('shm hot '+e.message,false);}
+  t('pend 60deg error',Math.abs(((PI/3)**2/16+11*(PI/3)**4/3072)-0.073)<0.002);
+  /* tutorials: each reaches its last step with the right value */
+  try{buildTuts();for(const k in TUTS){const d=TUTS[k],u=tuts[k];t('tut '+k+' built',!!u);if(!u)continue;
+    u.go(0);for(let i=0;i<20;i++)u.go(u.i+1);t('tut '+k+' last step',u.i===d.steps.length-1&&!$('.ttry',u.h).hidden);
+    t('tut '+k+' value',Math.abs(d.value()-d.expect)<1e-9);
+    t('tut '+k+' try key',Math.abs(d.tr.opts[d.tr.ans][1]-d.tr.calc())<1e-9&&d.tr.opts.filter(o=>Math.abs(o[1]-d.tr.calc())<1e-9).length===1);
+    u.pick(d.tr.ans);t('tut '+k+' try marks',!!u.h.querySelector('.chip.good'));u.go(0);u.pick(-1);}}catch(e){t('tut '+e.message,false);}
+  out.problems=Object.values(PROBS).reduce((a,b)=>a+b.length,0);
+  out.errors=window.__errors.slice();
+  return out;
+};
+
+/* ---------------- boot ---------------- */
+const KOPTS={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false};
+function boot(){
+  renderProbs();renderNav();
+  if(window.renderMathInElement)renderMathInElement(document.body,KOPTS);
+  buildTuts();
+  const q=new URLSearchParams(location.search);
+  show(q.get('topic')||(TOPICS.includes(P.topic)?P.topic:'start'));
+  if(q.has('demo')){const lab=built[P.topic];if(lab){if(lab.cur()&&lab.cur().type==='choice'){lab.pick=lab.cur().correct;lab.predicted=true;lab.renderPredict();}lab.par&&lab.cfg.predicts[0].setup&&lab.cfg.predicts[0].setup(lab.par);for(const k in lab.controls)lab.controls[k].set(lab.par[k]);lab.t=lab.model().tmax*0.37;lab.tIn.value=370;lab.revealT=lab.model().tmax;lab.done=true;lab.renderPredict();lab.draw();}
+    if(built.res&&P.topic==='damped'){built.res.pick=1;built.res.done=true;built.res.render();built.res.draw();}}
+  if(q.has('selftest')){const r=window.__selfTest();const s=$('#__status');s.hidden=false;s.textContent='SELFTEST '+JSON.stringify(r);s.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#111;color:#0f0;font:12px monospace;padding:6px;z-index:9';}
+}
+if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+</script>
+</body>
+</html>
